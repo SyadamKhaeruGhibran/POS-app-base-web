@@ -1,0 +1,24 @@
+{
+  "name": "kopi-lokal-pos",
+  "version": "1.0.0",
+  "description": "Aplikasi POS & Kontrol Inventori Bahan Baku (BOM) Kedai Kopi Berbasis Web",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "pos",
+    "coffee-shop",
+    "inventory",
+    "bom",
+    "bill-of-materials",
+    "point-of-sale",
+    "kasir"
+  ],
+  "author": "Kopi Lokal Team",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
+  }
+}

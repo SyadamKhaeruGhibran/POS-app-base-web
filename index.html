@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kedai Rumbur - Web POS & Inventory Control System (Vue.js)</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            amber: {
+              850: '#643818',
+              950: '#2D1F1A'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    [v-cloak] { display: none !important; }
+  </style>
+
+  <!-- Vue 3 CDN with fallback -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    if (!window.Vue) {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"><\/script>');
+    }
+  </script>
+</head>
+<body class="bg-[#FAF7F2] text-stone-800 min-h-screen flex flex-col select-none antialiased">
+
+  <div id="app" v-cloak class="min-h-screen flex flex-col">
+
+    <!-- ========================================================================= -->
+    <!-- SCREEN 1: LOGIN & SECURITY SCREEN                                         -->
+    <!-- ========================================================================= -->
+    <div v-if="currentScreen === 'login'" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#FAF7F2] via-[#F5EBE0] to-[#EED9C4]">
+      <div class="w-full max-w-md bg-white border border-stone-200/90 rounded-3xl p-8 shadow-xl shadow-stone-900/5 relative overflow-hidden">
+        <!-- Decorative Top Accent -->
+        <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-amber-900 via-amber-700 to-amber-950"></div>
+
+        <!-- Brand Logo & Header -->
+        <div class="text-center mb-6">
+          <div class="w-16 h-16 bg-amber-950 text-amber-100 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-md shadow-amber-950/20">
+            <svg class="w-9 h-9" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M2 19h18v2H2v-2zm16-8h2a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3h-2V2H4a2 2 0 0 0-2 2v10a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-3zm2-5a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-2V6h2zM4 4h12v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/>
+            </svg>
+          </div>
+          <h1 class="text-2xl font-black tracking-tight text-stone-900">KEDAI RUMBUR</h1>
+          <p class="text-xs font-semibold text-stone-500 uppercase tracking-widest mt-0.5">POS & Inventory Management</p>
+        </div>
+
+        <!-- Role Selector Tabs -->
+        <div class="bg-[#F5EFE6] p-1 rounded-2xl flex items-center mb-5 border border-stone-200">
+          <button 
+            type="button" 
+            @click="setLoginRole('kasir')" 
+            :class="['w-1/2 py-2.5 rounded-xl font-bold text-xs transition-all', loginSelectedRole === 'kasir' ? 'bg-amber-900 text-white shadow-sm' : 'text-stone-600 hover:text-stone-900']"
+          >
+            Kasir (Barista)
+          </button>
+          <button 
+            type="button" 
+            @click="setLoginRole('admin')" 
+            :class="['w-1/2 py-2.5 rounded-xl font-bold text-xs transition-all', loginSelectedRole === 'admin' ? 'bg-amber-900 text-white shadow-sm' : 'text-stone-600 hover:text-stone-900']"
+          >
+            Admin (Owner / Manager)
+          </button>
+        </div>
+
+        <!-- Error Message Alert Banner -->
+        <div v-if="loginErrorMessage" class="mb-4 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2.5 animate-in fade-in duration-150">
+          <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+          <span>{{ loginErrorMessage }}</span>
+        </div>
+
+        <!-- Login Form -->
+        <form @submit.prevent="handleLogin" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 uppercase tracking-wide mb-1.5">Username / ID Pegawai</label>
+            <div class="relative">
+              <input 
+                type="text" 
+                v-model="loginUsername" 
+                required
+                class="w-full px-4 py-2.5 bg-warm-50 border border-stone-300 rounded-xl text-sm font-semibold text-stone-900 focus:outline-none focus:border-amber-900 focus:ring-1 focus:ring-amber-900" 
+                placeholder="Masukkan ID / Nama Anda"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-bold text-stone-700 uppercase tracking-wide">PIN / Password</label>
+              <span class="text-[11px] font-semibold text-amber-800">
+                {{ loginSelectedRole === 'kasir' ? 'Akses Cepat Kasir / Barista (PIN: 1234)' : 'Akses Penuh Admin / Owner (PIN / Password: 9999)' }}
+              </span>
+            </div>
+            <div class="relative">
+              <input 
+                :type="showPassword ? 'text' : 'password'" 
+                v-model="loginPassword" 
+                required
+                class="w-full px-4 py-2.5 bg-warm-50 border border-stone-300 rounded-xl text-sm font-black tracking-widest text-stone-900 focus:outline-none focus:border-amber-900 focus:ring-1 focus:ring-amber-900" 
+                placeholder="PIN"
+              />
+              <button 
+                type="button" 
+                @click="togglePasswordVisibility" 
+                class="absolute right-3 top-2.5 text-stone-400 hover:text-stone-600 p-1"
+                title="Lihat PIN"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+              </button>
+            </div>
+          </div>
+
+          <button 
+            type="submit" 
+            :disabled="loginLoading"
+            class="w-full py-3 bg-amber-950 hover:bg-black text-white font-extrabold text-sm rounded-xl shadow-lg shadow-amber-950/20 active-scale transition-all duration-150 flex items-center justify-center gap-2 mt-2 disabled:opacity-75 disabled:cursor-not-allowed"
+          >
+            <span v-if="loginLoading">Memverifikasi Kredensial...</span>
+            <span v-else>Masuk Sistem</span>
+            <svg v-if="!loginLoading" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+          </button>
+        </form>
+
+        <!-- Quick Demo Login Helpers -->
+        <div class="mt-6 pt-5 border-t border-stone-200/80">
+          <p class="text-[11px] font-bold text-stone-400 uppercase tracking-wider text-center mb-2.5">Akses Cepat Pengujian (1-Klik)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button 
+              type="button" 
+              @click="loginDemo('kasir')" 
+              class="py-2 px-3 bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-200 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
+            >
+              <span>☕ Masuk sbg Kasir</span>
+            </button>
+            <button 
+              type="button" 
+              @click="loginDemo('admin')" 
+              class="py-2 px-3 bg-warm-100 hover:bg-warm-200 text-stone-900 border border-warm-200 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
+            >
+              <span>👑 Masuk sbg Admin</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-stone-400 text-center mt-5">
+          Lupa PIN? Hubungi Supervisor • Kedai Rumbur v2.0 (Vue.js)
+        </p>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MAIN APPLICATION SHELL (Navbar + Sidebar + Content View)                  -->
+    <!-- ========================================================================= -->
+    <div v-else class="min-h-screen flex flex-col">
+      
+      <!-- TOP NAVIGATION BAR -->
+      <header class="h-16 bg-white border-b border-stone-200 px-5 flex items-center justify-between sticky top-0 z-30 shadow-xs">
+        <!-- Left: Brand & Status -->
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2.5 cursor-pointer" @click="isAdmin ? navigateTo('dashboard') : navigateTo('pos')">
+            <div class="w-9 h-9 bg-amber-950 text-amber-100 rounded-xl flex items-center justify-center shadow-xs">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M2 19h18v2H2v-2zm16-8h2a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3h-2V2H4a2 2 0 0 0-2 2v10a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-3zm2-5a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-2V6h2zM4 4h12v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+            </div>
+            <div>
+              <span class="font-black text-stone-950 text-base tracking-tight leading-none block">KEDAI RUMBUR</span>
+              <span class="text-[10px] text-stone-400 font-semibold tracking-wider uppercase">Artisanal Coffee & Roastery</span>
+            </div>
+          </div>
+
+          <!-- Store Status Pill -->
+          <div class="hidden sm:flex items-center gap-2 pl-4 border-l border-stone-200">
+            <span class="text-xs font-bold text-stone-700">Cabang Utama</span>
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+              Buka
+            </span>
+          </div>
+        </div>
+
+        <!-- Right: Shift Status, Demo Reset, User Profile & Logout -->
+        <div class="flex items-center gap-3">
+          <!-- Shift Modal Trigger -->
+          <button 
+            type="button" 
+            @click="openShiftModal"
+            class="text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5 transition-colors border"
+            :class="shift.isOpen ? 'bg-emerald-100 text-emerald-900 border-emerald-200 hover:bg-emerald-200' : 'bg-stone-100 text-stone-700 border-stone-300 hover:bg-stone-200'"
+            title="Klik untuk melihat / tutup shift kasir"
+          >
+            <span :class="['w-2 h-2 rounded-full', shift.isOpen ? 'bg-emerald-500 animate-pulse' : 'bg-stone-400']"></span>
+            <span>{{ shift.isOpen ? 'Shift Kasir Aktif' : 'Shift Ditutup' }}</span>
+          </button>
+
+          <!-- Reset Demo Data Button -->
+          <button 
+            type="button" 
+            @click="resetDemoData" 
+            class="hidden md:flex text-[11px] font-semibold text-stone-500 hover:text-stone-800 bg-stone-100 hover:bg-stone-200 px-2.5 py-1 rounded-lg transition-colors items-center gap-1"
+            title="Kembalikan data ke awal"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            <span>Reset Data</span>
+          </button>
+
+          <!-- User Role Profile Pill -->
+          <div class="flex items-center gap-2 pl-2 border-l border-stone-200">
+            <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-950 flex items-center justify-center text-sm font-bold border border-amber-200 shadow-xs">
+              {{ currentUser?.avatar || '☕' }}
+            </div>
+            <div class="hidden sm:block text-left leading-tight">
+              <div class="text-xs font-bold text-stone-900">{{ currentUser?.name }}</div>
+              <div :class="['text-[10px] uppercase font-bold tracking-wider px-2 py-0.2 rounded-full inline-block', isAdmin ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-emerald-100 text-emerald-900 border border-emerald-200']">
+                {{ isAdmin ? 'Admin (Manager)' : 'Kasir (Barista)' }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Logout button -->
+          <button 
+            type="button" 
+            @click="logout" 
+            class="p-2 text-stone-400 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition-colors ml-1"
+            title="Keluar / Logout"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- BODY CONTAINER WITH SIDEBAR + MAIN CONTENT AREA -->
+      <div class="flex-1 flex overflow-hidden">
+        
+        <!-- PERSISTENT LEFT SIDEBAR -->
+        <aside class="w-60 bg-white border-r border-stone-200 flex-shrink-0 flex flex-col justify-between p-3 hidden md:flex">
+          <div class="space-y-1">
+            <div class="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-stone-400">
+              Menu Operasional
+            </div>
+
+            <!-- Owner Dashboard (Admin only) -->
+            <button 
+              v-if="isAdmin"
+              type="button" 
+              @click="navigateTo('dashboard')" 
+              :class="['w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs transition-all', currentScreen === 'dashboard' ? 'bg-amber-900 text-white shadow-md shadow-amber-900/20' : 'text-stone-600 hover:text-amber-950 hover:bg-warm-100']"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+              <span>Dashboard Admin</span>
+            </button>
+
+            <!-- POS Terminal (Kasir & Admin) -->
+            <button 
+              type="button" 
+              @click="navigateTo('pos')" 
+              :class="['w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs transition-all', currentScreen === 'pos' ? 'bg-amber-900 text-white shadow-md shadow-amber-900/20' : 'text-stone-600 hover:text-amber-950 hover:bg-warm-100']"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+              <span>Kasir / POS Terminal</span>
+            </button>
+
+            <!-- Kelola Menu Produk (Admin only) -->
+            <button 
+              v-if="isAdmin"
+              type="button" 
+              @click="navigateTo('menu')" 
+              :class="['w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs transition-all', currentScreen === 'menu' ? 'bg-amber-900 text-white shadow-md shadow-amber-900/20' : 'text-stone-600 hover:text-amber-950 hover:bg-warm-100']"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+              <span>Kelola Menu Kopi</span>
+            </button>
+
+            <!-- Manajemen Stok Bahan Baku (Screen 5 - Kasir & Admin) -->
+            <button 
+              type="button" 
+              @click="navigateTo('inventory')" 
+              :class="['w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs transition-all', currentScreen === 'inventory' ? 'bg-amber-900 text-white shadow-md shadow-amber-900/20' : 'text-stone-600 hover:text-amber-950 hover:bg-warm-100']"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+              <span>Manajemen Stok</span>
+            </button>
+
+            <!-- Pemetaan Resep / BOM (Screen 6 - Admin only) -->
+            <button 
+              v-if="isAdmin"
+              type="button" 
+              @click="navigateTo('bom')" 
+              :class="['w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs transition-all', currentScreen === 'bom' ? 'bg-amber-900 text-white shadow-md shadow-amber-900/20' : 'text-stone-600 hover:text-amber-950 hover:bg-warm-100']"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+              <span>Pemetaan Resep (BOM)</span>
+            </button>
+
+            <!-- Laporan Penjualan (Admin only) -->
+            <button 
+              v-if="isAdmin"
+              type="button" 
+              @click="navigateTo('reports')" 
+              :class="['w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs transition-all', currentScreen === 'reports' ? 'bg-amber-900 text-white shadow-md shadow-amber-900/20' : 'text-stone-600 hover:text-amber-950 hover:bg-warm-100']"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+              <span>Laporan & Analitik</span>
+            </button>
+
+            <!-- Kelola Pengguna & Hak Akses (Admin only) -->
+            <button 
+              v-if="isAdmin"
+              type="button" 
+              @click="navigateTo('users')" 
+              :class="['w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs transition-all', currentScreen === 'users' ? 'bg-amber-900 text-white shadow-md shadow-amber-900/20' : 'text-stone-600 hover:text-amber-950 hover:bg-warm-100']"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+              <span>Kelola Pengguna</span>
+            </button>
+          </div>
+
+          <!-- Bottom Sidebar Info -->
+          <div class="p-3 bg-warm-100 rounded-2xl border border-stone-200 text-xs space-y-2">
+            <div class="flex items-center justify-between text-stone-600 font-bold text-[11px]">
+              <span>Kas Laci Kasir</span>
+              <button @click="openShiftModal" class="text-amber-900 hover:underline">Atur</button>
+            </div>
+            <div class="text-stone-900 font-extrabold text-sm">
+              {{ shift.isOpen ? Utils.formatIDR(shift.startingCash) : 'Shift Tutup' }}
+            </div>
+            <p class="text-[10px] text-stone-500 leading-tight">Rekonsiliasi cash flow kasir pada awal & akhir shift.</p>
+          </div>
+        </aside>
+
+        <!-- MAIN DYNAMIC CONTENT AREA -->
+        <main class="flex-1 overflow-y-auto bg-[#FAF7F2]">
+          
+          <!-- =================================================================== -->
+          <!-- SCREEN 2: OWNER DASHBOARD                                           -->
+          <!-- =================================================================== -->
+          <section v-if="currentScreen === 'dashboard'" class="p-6 space-y-6 max-w-7xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 class="text-2xl font-black text-stone-900 tracking-tight">Dashboard Ringkasan Usaha</h1>
+                <p class="text-xs text-stone-500 mt-0.5">Pemantauan omzet penjualan, pergerakan stok, dan performa menu kopi secara real-time</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button @click="navigateTo('pos')" class="px-4 py-2 bg-amber-900 hover:bg-amber-950 text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                  <span>Buka Kasir POS</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- TOP 4 METRIC CARDS -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <!-- 1. Pendapatan Hari Ini -->
+              <div class="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-xs flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between text-stone-500 mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider">Pendapatan Hari Ini</span>
+                    <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center font-bold">Rp</div>
+                  </div>
+                  <div class="text-2xl font-black text-stone-900">{{ Utils.formatIDR(dashboardRevenueToday) }}</div>
+                </div>
+                <div class="mt-3 flex items-center text-xs font-bold text-emerald-700">
+                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                  <span>+12% dari tren normal</span>
+                </div>
+              </div>
+
+              <!-- 2. Total Transaksi -->
+              <div class="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-xs flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between text-stone-500 mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider">Total Transaksi</span>
+                    <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-900 flex items-center justify-center">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                    </div>
+                  </div>
+                  <div class="text-2xl font-black text-stone-900">{{ dashboardTrxCount }} pesanan</div>
+                </div>
+                <div class="mt-3 text-xs text-stone-500">
+                  Transaksi tercatat hari ini
+                </div>
+              </div>
+
+              <!-- 3. Rata-rata Nilai Pesanan (AOV) -->
+              <div class="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-xs flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between text-stone-500 mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider">Rata-rata Pesanan (AOV)</span>
+                    <div class="w-8 h-8 rounded-xl bg-purple-100 text-purple-900 flex items-center justify-center">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    </div>
+                  </div>
+                  <div class="text-2xl font-black text-stone-900">{{ Utils.formatIDR(dashboardAOV) }}</div>
+                </div>
+                <div class="mt-3 text-xs text-stone-500">
+                  Basket size per pelanggan
+                </div>
+              </div>
+
+              <!-- 4. Peringatan Stok Menipis (Interactive Shortcut to Screen 5) -->
+              <div 
+                @click="jumpToLowStock" 
+                class="bg-white p-5 rounded-2xl border border-rose-200/90 shadow-xs flex flex-col justify-between cursor-pointer hover:border-rose-400 hover:shadow-md transition-all group"
+                title="Klik untuk membuka daftar bahan baku yang menipis"
+              >
+                <div>
+                  <div class="flex items-center justify-between text-rose-600 mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider">Peringatan Stok</span>
+                    <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    </div>
+                  </div>
+                  <div class="text-2xl font-black text-rose-600">{{ lowStockMaterials.length }} bahan baku</div>
+                </div>
+                <div class="mt-3 flex items-center justify-between text-xs font-bold text-rose-700 group-hover:underline">
+                  <span>Hampir habis • Restock sekarang</span>
+                  <span>→</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ANALYTICS CHARTS & RECENT TRANSACTIONS -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <!-- Top Selling Coffee Chart -->
+              <div class="bg-white p-6 rounded-3xl border border-stone-200/90 shadow-xs lg:col-span-1 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-black text-stone-900 text-sm tracking-tight">Kopi Paling Diminati</h3>
+                  <span class="text-[10px] font-bold text-stone-400 uppercase">Top 5 Menu</span>
+                </div>
+
+                <div class="space-y-4 pt-2">
+                  <div v-for="item in topSellingProducts" :key="item.name" class="space-y-1">
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                      <span class="text-stone-800 truncate max-w-[180px]">{{ item.name }}</span>
+                      <span class="font-bold text-amber-950">{{ item.count }} cup</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-warm-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-amber-900 rounded-full transition-all duration-500" :style="{ width: item.percent + '%' }"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recent Transactions Live Feed -->
+              <div class="bg-white p-6 rounded-3xl border border-stone-200/90 shadow-xs lg:col-span-2 space-y-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="font-black text-stone-900 text-sm tracking-tight">Aktivitas Transaksi Terakhir</h3>
+                    <p class="text-[11px] text-stone-500">Live feed transaksi kasir hari ini</p>
+                  </div>
+                  <button @click="navigateTo('reports')" class="text-xs font-bold text-amber-900 hover:underline">Lihat Semua →</button>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead>
+                      <tr class="border-b border-stone-200 text-stone-400 uppercase tracking-wider text-[10px]">
+                        <th class="pb-2 font-bold">No. Order</th>
+                        <th class="pb-2 font-bold">Waktu</th>
+                        <th class="pb-2 font-bold">Pelanggan</th>
+                        <th class="pb-2 font-bold">Metode</th>
+                        <th class="pb-2 font-bold text-right">Total</th>
+                        <th class="pb-2 font-bold text-center">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-100">
+                      <tr v-for="trx in todayTransactions.slice(0, 5)" :key="trx.id" class="hover:bg-warm-50 transition-colors">
+                        <td class="py-3 font-bold text-stone-900">{{ trx.orderNumber }}</td>
+                        <td class="py-3 text-stone-500">{{ Utils.formatDateTime(trx.timestamp) }}</td>
+                        <td class="py-3 font-semibold text-stone-700">{{ trx.customerName }}</td>
+                        <td class="py-3">
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                            {{ trx.paymentMethod }}
+                          </span>
+                        </td>
+                        <td class="py-3 font-black text-stone-900 text-right">{{ Utils.formatIDR(trx.total) }}</td>
+                        <td class="py-3 text-center">
+                          <button @click="openReceiptModal(trx)" class="text-stone-400 hover:text-amber-900 font-bold p-1">
+                            Struk
+                          </button>
+                        </td>
+                      </tr>
+                      <tr v-if="todayTransactions.length === 0">
+                        <td colspan="6" class="py-8 text-center text-stone-400">Belum ada transaksi hari ini</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =================================================================== -->
+          <!-- SCREEN 3: POS TERMINAL                                              -->
+          <!-- =================================================================== -->
+          <section v-if="currentScreen === 'pos'" class="h-[calc(100vh-4rem)] flex flex-col lg:flex-row overflow-hidden">
+            
+            <!-- LEFT PANE: CATALOG & CATEGORY FILTER -->
+            <div class="flex-1 flex flex-col overflow-hidden border-r border-stone-200 bg-white">
+              
+              <!-- Filter & Search Toolbar -->
+              <div class="p-4 border-b border-stone-200/80 bg-white space-y-3">
+                <div class="flex items-center gap-3">
+                  <!-- Search input -->
+                  <div class="relative flex-1">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </span>
+                    <input 
+                      type="text" 
+                      v-model="posSearchQuery"
+                      placeholder="Cari kopi, pastry, atau minuman non-coffee..." 
+                      class="w-full pl-10 pr-4 py-2 bg-warm-50 border border-stone-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-900 focus:bg-white transition-all"
+                    />
+                  </div>
+
+                  <!-- Quick Status Count -->
+                  <div class="hidden sm:flex items-center gap-1.5 text-xs text-stone-500 font-semibold shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>{{ filteredProducts.length }} Menu Aktif</span>
+                  </div>
+                </div>
+
+                <!-- Category Pills (Horizontal Scroll) -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                  <button 
+                    v-for="cat in categories" 
+                    :key="cat"
+                    type="button" 
+                    @click="posSelectedCategory = cat"
+                    :class="['px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-2', posSelectedCategory === cat ? 'bg-amber-900 text-white shadow-md shadow-amber-900/20 active-scale' : 'bg-warm-100 hover:bg-warm-200 text-stone-700']"
+                  >
+                    <span>{{ cat }}</span>
+                    <span v-if="cat !== 'Semua'" :class="['text-[10px] px-1.5 py-0.5 rounded-full', posSelectedCategory === cat ? 'bg-amber-800 text-amber-100' : 'bg-warm-200 text-stone-600']">
+                      {{ getProductCategoryCount(cat) }}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Product Grid Cards -->
+              <div class="flex-1 overflow-y-auto p-4 bg-[#FAF7F2]">
+                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                  <div 
+                    v-for="product in filteredProducts" 
+                    :key="product.id"
+                    @click="openModifierModal(product)"
+                    :class="['product-card bg-white rounded-2xl border border-stone-200/80 p-3 flex flex-col justify-between cursor-pointer shadow-xs select-none transition-all', !product.available ? 'opacity-60 cursor-not-allowed' : 'hover:border-amber-800 hover:shadow-md']"
+                  >
+                    <div>
+                      <div class="relative w-full aspect-square rounded-xl overflow-hidden mb-2.5 bg-warm-100">
+                        <img 
+                          :src="product.image" 
+                          :alt="product.name" 
+                          class="w-full h-full object-cover transition-transform duration-300 hover:scale-105" 
+                          loading="lazy" 
+                          onerror="this.src='https://images.unsplash.com/photo-1509785307050-d4066910ec1e?w=500&auto=format&fit=crop&q=80'"
+                        />
+                        <span :class="['absolute top-2 left-2 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shadow-xs', product.available ? 'bg-amber-950/80 text-amber-100' : 'bg-rose-900 text-white']">
+                          {{ product.available ? product.category : 'Habis' }}
+                        </span>
+                      </div>
+
+                      <h3 class="font-bold text-stone-900 text-xs line-clamp-1 leading-snug">{{ product.name }}</h3>
+                      <p class="text-[10px] text-stone-500 line-clamp-2 mt-0.5 leading-relaxed">{{ product.description }}</p>
+                    </div>
+
+                    <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between">
+                      <span class="font-black text-xs text-amber-950">{{ Utils.formatIDR(product.price) }}</span>
+                      <button 
+                        type="button" 
+                        class="w-7 h-7 rounded-lg bg-amber-100 hover:bg-amber-900 text-amber-950 hover:text-white flex items-center justify-center transition-colors active-scale"
+                        title="Tambah pesanan & pilih varian"
+                      >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div v-if="filteredProducts.length === 0" class="py-16 text-center text-stone-400">
+                  <p class="text-sm font-semibold">Tidak ada menu kopi ditemukan dengan filter ini.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT PANE: CART & ORDER DETAIL -->
+            <div class="w-full lg:w-96 xl:w-[420px] bg-white flex flex-col justify-between shadow-lg z-10 border-l border-stone-200">
+              
+              <!-- Cart Header -->
+              <div class="p-4 border-b border-stone-200">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-xl bg-amber-900 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                      {{ cartCount }}
+                    </div>
+                    <div>
+                      <h2 class="text-sm font-black text-stone-900 tracking-tight">Keranjang Pesanan</h2>
+                      <p class="text-[10px] text-stone-400">Terminal Kasir Aktif</p>
+                    </div>
+                  </div>
+                  <button 
+                    v-if="cart.length > 0"
+                    type="button" 
+                    @click="clearCart" 
+                    class="text-xs font-bold text-stone-400 hover:text-rose-600 transition-colors"
+                  >
+                    Kosongkan
+                  </button>
+                </div>
+
+                <!-- Order Type & Customer -->
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <label class="block text-[10px] font-bold text-stone-500 uppercase tracking-wide mb-1">Tipe Pesanan</label>
+                    <select v-model="orderType" class="w-full px-2.5 py-1.5 bg-warm-50 border border-stone-200 rounded-xl font-bold text-stone-800 focus:outline-none">
+                      <option value="Dine-In">Dine-In (Di Tempat)</option>
+                      <option value="Takeaway">Takeaway (Bungkus)</option>
+                      <option value="Delivery">Delivery</option>
+                    </select>
+                  </div>
+                  <div v-if="orderType === 'Dine-In'">
+                    <label class="block text-[10px] font-bold text-stone-500 uppercase tracking-wide mb-1">Nomor Meja</label>
+                    <input type="text" v-model="tableNumber" class="w-full px-2.5 py-1.5 bg-warm-50 border border-stone-200 rounded-xl font-bold text-stone-800 focus:outline-none" placeholder="04" />
+                  </div>
+                </div>
+
+                <div class="mt-2">
+                  <label class="block text-[10px] font-bold text-stone-500 uppercase tracking-wide mb-1">Nama Pelanggan (Opsional)</label>
+                  <input type="text" v-model="customerName" class="w-full px-2.5 py-1.5 bg-warm-50 border border-stone-200 rounded-xl font-semibold text-xs text-stone-800 focus:outline-none" placeholder="Pelanggan" />
+                </div>
+              </div>
+
+              <!-- Cart Item List (Scrollable) -->
+              <div class="flex-1 overflow-y-auto p-4 space-y-3 bg-white">
+                <div 
+                  v-for="(item, index) in cart" 
+                  :key="item.signature || index" 
+                  class="p-3 bg-warm-50/70 border border-stone-200/90 rounded-2xl space-y-2 relative group hover:border-amber-800/40 transition-all"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex-1">
+                      <h4 class="font-black text-xs text-stone-900 leading-tight">{{ item.name }}</h4>
+                      <p class="text-[11px] font-bold text-stone-500 mt-0.5">{{ Utils.formatIDR(item.unitPrice) }}</p>
+                    </div>
+                    <button @click="removeCartItem(index)" class="text-stone-300 hover:text-rose-600 transition-colors p-1" title="Hapus">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                  </div>
+
+                  <!-- Modifier Pills -->
+                  <div class="flex flex-wrap gap-1 text-[10px]">
+                    <span v-if="item.modifiers?.size" class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded font-semibold">{{ item.modifiers.size }}</span>
+                    <span v-if="item.modifiers?.milk && item.modifiers.milk !== 'Fresh Milk'" class="px-2 py-0.5 bg-purple-100 text-purple-900 rounded font-semibold">{{ item.modifiers.milk }}</span>
+                    <span v-if="item.modifiers?.sugar && item.modifiers.sugar !== 'Normal'" class="px-2 py-0.5 bg-stone-200 text-stone-800 rounded font-semibold">{{ item.modifiers.sugar }}</span>
+                    <span v-if="item.modifiers?.ice && item.modifiers.ice !== 'Normal Ice'" class="px-2 py-0.5 bg-sky-100 text-sky-800 rounded font-semibold">{{ item.modifiers.ice }}</span>
+                    <span v-if="item.modifiers?.extraShot" class="px-2 py-0.5 bg-amber-800 text-white rounded font-bold">+Extra Shot</span>
+                    <span v-if="item.modifiers?.notes" class="px-2 py-0.5 bg-warm-200 text-stone-700 rounded italic max-w-[200px] truncate">"{{ item.modifiers.notes }}"</span>
+                  </div>
+
+                  <!-- Quantity Controls & Line Total -->
+                  <div class="flex items-center justify-between pt-1 border-t border-stone-200/60">
+                    <div class="flex items-center gap-1.5 bg-white border border-stone-200 rounded-lg p-0.5">
+                      <button @click="updateCartQuantity(index, -1)" class="w-6 h-6 rounded flex items-center justify-center font-black text-stone-600 hover:bg-stone-100">-</button>
+                      <span class="w-6 text-center font-black text-xs text-stone-900">{{ item.quantity }}</span>
+                      <button @click="updateCartQuantity(index, 1)" class="w-6 h-6 rounded flex items-center justify-center font-black text-stone-600 hover:bg-stone-100">+</button>
+                    </div>
+                    <span class="font-black text-xs text-stone-900">{{ Utils.formatIDR(item.subtotal) }}</span>
+                  </div>
+                </div>
+
+                <div v-if="cart.length === 0" class="py-16 text-center text-stone-400 space-y-2">
+                  <div class="w-12 h-12 rounded-full bg-warm-100 flex items-center justify-center mx-auto text-stone-400">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                  </div>
+                  <p class="text-xs font-semibold">Keranjang Masih Kosong</p>
+                  <p class="text-[11px] text-stone-400">Pilih menu kopi di panel katalog untuk memesan</p>
+                </div>
+              </div>
+
+              <!-- Cart Footer: Calculation Breakdown & Action Button (Neat Spacing per Request #4) -->
+              <div class="p-4 bg-warm-50/70 border-t border-stone-200 space-y-3">
+                <div class="space-y-1.5 text-xs text-stone-600">
+                  <div class="flex items-center justify-between">
+                    <span>Subtotal Pesanan:</span>
+                    <span class="font-bold text-stone-900">{{ Utils.formatIDR(cartSubtotal) }}</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span>PB1 / Pajak Restoran (10%):</span>
+                    <span class="font-bold text-stone-900">{{ Utils.formatIDR(cartTax) }}</span>
+                  </div>
+                  <div class="pt-2 border-t border-stone-200 flex items-center justify-between text-base font-black text-stone-950">
+                    <span>TOTAL TAGIHAN:</span>
+                    <span class="text-amber-950 text-lg">{{ Utils.formatIDR(cartTotal) }}</span>
+                  </div>
+                </div>
+
+                <button 
+                  type="button" 
+                  @click="openCheckoutModal" 
+                  :disabled="cart.length === 0"
+                  class="w-full py-3.5 px-4 bg-amber-950 hover:bg-black disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-amber-950/20 active-scale transition-all flex items-center justify-between"
+                >
+                  <span class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-amber-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                    <span>Proses Pembayaran</span>
+                  </span>
+                  <span>{{ Utils.formatIDR(cartTotal) }}</span>
+                </button>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- =================================================================== -->
+          <!-- SCREEN 5: INVENTORY & STOCK MANAGEMENT                              -->
+          <!-- =================================================================== -->
+          <section v-if="currentScreen === 'inventory'" class="p-6 space-y-6 max-w-7xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 class="text-2xl font-black text-stone-900 tracking-tight">Manajemen Stok Bahan Baku</h1>
+                <p class="text-xs text-stone-500 mt-0.5">Kontrol ketersediaan bahan biji kopi, dairy, sirup, dan kemasan secara real-time</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button v-if="isAdmin" @click="openAddMaterialModal" class="px-4 py-2 bg-amber-900 hover:bg-amber-950 text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                  <span>Tambah Bahan Baku</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Toolbar & Filter -->
+            <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                <div class="relative w-64">
+                  <input 
+                    type="text" 
+                    v-model="invSearchQuery" 
+                    placeholder="Cari nama bahan baku..." 
+                    class="w-full pl-9 pr-3 py-2 bg-warm-50 border border-stone-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-900"
+                  />
+                  <svg class="w-4 h-4 text-stone-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+
+                <select v-model="invSelectedCategory" class="px-3 py-2 bg-warm-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-700 focus:outline-none">
+                  <option v-for="cat in materialCategories" :key="cat" :value="cat">{{ cat }}</option>
+                </select>
+
+                <button 
+                  type="button" 
+                  @click="invFilterOnlyLowStock = !invFilterOnlyLowStock"
+                  :class="['px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5', invFilterOnlyLowStock ? 'bg-rose-700 text-white border-rose-700' : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100']"
+                >
+                  <span class="w-2 h-2 rounded-full" :class="invFilterOnlyLowStock ? 'bg-white' : 'bg-rose-600'"></span>
+                  <span>Filter Stok Menipis ({{ lowStockMaterials.length }})</span>
+                </button>
+              </div>
+
+              <div class="text-xs text-stone-500 font-semibold">
+                Total: <strong class="text-stone-900">{{ filteredMaterials.length }}</strong> bahan terdaftar
+              </div>
+            </div>
+
+            <!-- Materials Table -->
+            <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-warm-100 text-stone-500 uppercase tracking-wider text-[10px]">
+                    <tr>
+                      <th class="py-3 px-4 font-bold">Kode</th>
+                      <th class="py-3 px-4 font-bold">Nama Bahan Baku</th>
+                      <th class="py-3 px-4 font-bold">Kategori</th>
+                      <th class="py-3 px-4 font-bold">Sisa Stok</th>
+                      <th class="py-3 px-4 font-bold">Status</th>
+                      <th class="py-3 px-4 font-bold">Batas Min.</th>
+                      <th class="py-3 px-4 font-bold text-right">Biaya / Unit</th>
+                      <th class="py-3 px-4 font-bold text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-stone-100">
+                    <tr v-for="mat in filteredMaterials" :key="mat.id" class="hover:bg-warm-50 transition-colors">
+                      <td class="py-3.5 px-4 font-mono font-bold text-stone-500">{{ mat.id }}</td>
+                      <td class="py-3.5 px-4 font-bold text-stone-900">{{ mat.name }}</td>
+                      <td class="py-3.5 px-4 text-stone-600">
+                        <span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 text-[10px] font-semibold">
+                          {{ mat.category }}
+                        </span>
+                      </td>
+                      <td class="py-3.5 px-4 font-mono font-black text-stone-900 text-sm">
+                        {{ mat.stock.toLocaleString('id-ID') }} <span class="text-xs font-semibold text-stone-500">{{ mat.unit }}</span>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        <span v-if="mat.stock <= mat.minStock" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 border border-rose-200 flex items-center gap-1 w-max">
+                          <span class="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse"></span>
+                          Menipis / Kritis
+                        </span>
+                        <span v-else class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 w-max inline-block">
+                          Aman
+                        </span>
+                      </td>
+                      <td class="py-3.5 px-4 text-stone-500">{{ mat.minStock }} {{ mat.unit }}</td>
+                      <td class="py-3.5 px-4 text-right font-semibold text-stone-700">{{ Utils.formatIDR(mat.costPerUnit) }} /{{ mat.unit }}</td>
+                      <td class="py-3.5 px-4 text-center">
+                        <div class="flex items-center justify-center gap-1.5">
+                          <button @click="openRestockModal(mat)" class="px-2.5 py-1 bg-amber-100 hover:bg-amber-900 hover:text-white text-amber-950 font-bold rounded-lg transition-colors text-[11px]" title="Restock Stok">
+                            + Restock
+                          </button>
+                          <button v-if="isAdmin" @click="openEditMaterialModal(mat)" class="p-1 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100" title="Edit">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                          </button>
+                          <button v-if="isAdmin" @click="deleteMaterial(mat.id)" class="p-1 text-stone-400 hover:text-rose-600 rounded-lg hover:bg-rose-50" title="Hapus">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr v-if="filteredMaterials.length === 0">
+                      <td colspan="8" class="py-12 text-center text-stone-400">Tidak ada bahan baku ditemukan</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =================================================================== -->
+          <!-- SCREEN 6: BILL OF MATERIALS (BOM) RECIPE MAPPING                    -->
+          <!-- =================================================================== -->
+          <section v-if="currentScreen === 'bom'" class="p-6 space-y-6 max-w-7xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 class="text-2xl font-black text-stone-900 tracking-tight">Pemetaan Resep Menu (Bill of Materials)</h1>
+                <p class="text-xs text-stone-500 mt-0.5">Hubungkan menu kopi dengan bahan baku inventori untuk kalkulasi otomatis HPP & margin usaha</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Left: Products List -->
+              <div class="lg:col-span-5 bg-white p-4 rounded-3xl border border-stone-200/90 shadow-xs space-y-3">
+                <div class="relative">
+                  <input 
+                    type="text" 
+                    v-model="bomSearchQuery" 
+                    placeholder="Cari produk menu..." 
+                    class="w-full pl-9 pr-3 py-2 bg-warm-50 border border-stone-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-900"
+                  />
+                  <svg class="w-4 h-4 text-stone-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+
+                <div class="space-y-2 max-h-[65vh] overflow-y-auto pr-1">
+                  <button 
+                    v-for="p in bomFilteredProducts" 
+                    :key="p.id"
+                    type="button" 
+                    @click="bomSelectedProductId = p.id"
+                    :class="['w-full text-left p-3 rounded-2xl border transition-all flex items-center justify-between gap-3', bomSelectedProductId === p.id ? 'bg-amber-900 border-amber-900 text-white shadow-md' : 'bg-white border-stone-200 hover:border-amber-700/50 text-stone-800']"
+                  >
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <img :src="p.image" class="w-10 h-10 rounded-xl object-cover shrink-0" onerror="this.src='https://images.unsplash.com/photo-1509785307050-d4066910ec1e?w=500&auto=format&fit=crop&q=80'" />
+                      <div class="truncate">
+                        <div :class="['font-bold text-xs truncate', bomSelectedProductId === p.id ? 'text-white' : 'text-stone-900']">{{ p.name }}</div>
+                        <div :class="['text-[10px]', bomSelectedProductId === p.id ? 'text-amber-200' : 'text-stone-500']">{{ p.category }} • {{ Utils.formatIDR(p.price) }}</div>
+                      </div>
+                    </div>
+                    <span :class="['text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0', bomSelectedProductId === p.id ? 'bg-amber-800 text-amber-100' : 'bg-warm-100 text-stone-600']">
+                      {{ (recipes[p.id] || []).length }} Bahan
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right: Recipe Details & Ingredients -->
+              <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-stone-200/90 shadow-xs space-y-6">
+                <div v-if="selectedBomProduct" class="space-y-6">
+                  <!-- Header Summary Card -->
+                  <div class="p-4 bg-warm-50 rounded-2xl border border-stone-200 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                      <img :src="selectedBomProduct.image" class="w-14 h-14 rounded-2xl object-cover border border-stone-200 shadow-xs" onerror="this.src='https://images.unsplash.com/photo-1509785307050-d4066910ec1e?w=500&auto=format&fit=crop&q=80'" />
+                      <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full">{{ selectedBomProduct.category }}</span>
+                        <h2 class="text-base font-black text-stone-900 mt-1">{{ selectedBomProduct.name }}</h2>
+                        <p class="text-xs font-bold text-stone-600">Harga Jual: <strong class="text-amber-950">{{ Utils.formatIDR(selectedBomProduct.price) }}</strong></p>
+                      </div>
+                    </div>
+
+                    <!-- Calculated HPP & Gross Margin -->
+                    <div class="flex items-center gap-4 text-right">
+                      <div>
+                        <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Estimasi HPP</span>
+                        <span class="text-base font-black text-rose-700">{{ Utils.formatIDR(bomCalculatedHPP) }}</span>
+                      </div>
+                      <div class="pl-4 border-l border-stone-200">
+                        <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Gross Margin</span>
+                        <span class="text-base font-black text-emerald-700">{{ bomGrossMargin }}%</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Ingredients Breakdown -->
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <h3 class="font-bold text-xs uppercase tracking-wider text-stone-600">Komposisi Bahan Per Porsi</h3>
+                      <button @click="openBomAddModal" class="px-3 py-1.5 bg-amber-900 hover:bg-amber-950 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <span>+ Tambah Bahan</span>
+                      </button>
+                    </div>
+
+                    <div class="border border-stone-200 rounded-2xl overflow-hidden">
+                      <table class="w-full text-left text-xs">
+                        <thead class="bg-warm-100 text-stone-500 uppercase tracking-wider text-[10px]">
+                          <tr>
+                            <th class="py-2.5 px-3 font-bold">Bahan Baku</th>
+                            <th class="py-2.5 px-3 font-bold">Jumlah</th>
+                            <th class="py-2.5 px-3 font-bold text-right">Biaya Satuan</th>
+                            <th class="py-2.5 px-3 font-bold text-right">Subtotal Modal</th>
+                            <th class="py-2.5 px-3 font-bold text-center">Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-100">
+                          <tr v-for="item in bomRecipeDetails" :key="item.materialId" class="hover:bg-warm-50">
+                            <td class="py-2.5 px-3 font-bold text-stone-900">{{ item.materialName }}</td>
+                            <td class="py-2.5 px-3 font-semibold text-stone-700">{{ item.quantity }} {{ item.unit }}</td>
+                            <td class="py-2.5 px-3 text-right text-stone-500">{{ Utils.formatIDR(item.costPerUnit) }}</td>
+                            <td class="py-2.5 px-3 text-right font-black text-stone-900">{{ Utils.formatIDR(item.cost) }}</td>
+                            <td class="py-2.5 px-3 text-center">
+                              <button @click="removeBomIngredient(item.materialId)" class="p-1 text-stone-400 hover:text-rose-600" title="Hapus dari resep">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                              </button>
+                            </td>
+                          </tr>
+                          <tr v-if="bomRecipeDetails.length === 0">
+                            <td colspan="5" class="py-8 text-center text-stone-400">Belum ada bahan baku dikonfigurasi untuk resep ini</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div v-else class="py-16 text-center text-stone-400">
+                  <p class="text-sm">Pilih produk di panel sebelah kiri untuk mengatur resep</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =================================================================== -->
+          <!-- SCREEN: MENU ADMIN (CATALOG MANAGEMENT)                             -->
+          <!-- =================================================================== -->
+          <section v-if="currentScreen === 'menu'" class="p-6 space-y-6 max-w-7xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 class="text-2xl font-black text-stone-900 tracking-tight">Katalog Menu Kedai Kopi</h1>
+                <p class="text-xs text-stone-500 mt-0.5">Kelola daftar menu minuman, foto produk, harga jual, dan status ketersediaan di kasir</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button @click="openAddMenuModal" class="px-4 py-2 bg-amber-900 hover:bg-amber-950 text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                  <span>+ Tambah Menu Baru</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Toolbar & Filter -->
+            <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                <div class="relative w-64">
+                  <input 
+                    type="text" 
+                    v-model="menuAdminSearch" 
+                    placeholder="Cari nama menu kopi..." 
+                    class="w-full pl-9 pr-3 py-2 bg-warm-50 border border-stone-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-900"
+                  />
+                  <svg class="w-4 h-4 text-stone-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+
+                <select v-model="menuAdminCategory" class="px-3 py-2 bg-warm-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-700 focus:outline-none">
+                  <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+                </select>
+              </div>
+
+              <div class="text-xs text-stone-500 font-semibold">
+                Total: <strong class="text-stone-900">{{ filteredMenuAdminProducts.length }}</strong> item
+              </div>
+            </div>
+
+            <!-- Products Table -->
+            <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-warm-100 text-stone-500 uppercase tracking-wider text-[10px]">
+                    <tr>
+                      <th class="py-3 px-4 font-bold">Foto</th>
+                      <th class="py-3 px-4 font-bold">Nama Menu & Deskripsi</th>
+                      <th class="py-3 px-4 font-bold">Kategori</th>
+                      <th class="py-3 px-4 font-bold">Harga Jual</th>
+                      <th class="py-3 px-4 font-bold">Status Kasir</th>
+                      <th class="py-3 px-4 font-bold text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-stone-100">
+                    <tr v-for="product in filteredMenuAdminProducts" :key="product.id" class="hover:bg-warm-50 transition-colors">
+                      <td class="py-3 px-4">
+                        <img :src="product.image" class="w-12 h-12 rounded-xl object-cover border border-stone-200 shadow-xs" onerror="this.src='https://images.unsplash.com/photo-1509785307050-d4066910ec1e?w=500&auto=format&fit=crop&q=80'" />
+                      </td>
+                      <td class="py-3 px-4">
+                        <div class="font-bold text-stone-900 text-sm">{{ product.name }}</div>
+                        <div class="text-[11px] text-stone-500 max-w-md truncate mt-0.5">{{ product.description }}</div>
+                      </td>
+                      <td class="py-3 px-4">
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 font-bold text-[10px]">
+                          {{ product.category }}
+                        </span>
+                      </td>
+                      <td class="py-3 px-4 font-black text-stone-900 text-sm">
+                        {{ Utils.formatIDR(product.price) }}
+                      </td>
+                      <td class="py-3 px-4">
+                        <button 
+                          type="button" 
+                          @click="toggleProductAvailability(product)"
+                          :class="['px-3 py-1 rounded-full text-xs font-extrabold flex items-center gap-1.5 transition-all', product.available ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-stone-200 text-stone-600 border border-stone-300']"
+                        >
+                          <span :class="['w-2 h-2 rounded-full', product.available ? 'bg-emerald-600' : 'bg-stone-400']"></span>
+                          <span>{{ product.available ? 'Tersedia' : 'Habis' }}</span>
+                        </button>
+                      </td>
+                      <td class="py-3 px-4 text-center">
+                        <div class="flex items-center justify-center gap-2">
+                          <button @click="openEditMenuModal(product)" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100" title="Edit Menu">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                          </button>
+                          <button @click="deleteProduct(product.id)" class="p-1.5 text-stone-400 hover:text-rose-600 rounded-lg hover:bg-rose-50" title="Hapus">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr v-if="filteredMenuAdminProducts.length === 0">
+                      <td colspan="6" class="py-12 text-center text-stone-400">Tidak ada menu kopi ditemukan</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =================================================================== -->
+          <!-- SCREEN: SALES REPORTS & ANALYTICS                                   -->
+          <!-- =================================================================== -->
+          <section v-if="currentScreen === 'reports'" class="p-6 space-y-6 max-w-7xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 class="text-2xl font-black text-stone-900 tracking-tight">Laporan Penjualan & Keuangan</h1>
+                <p class="text-xs text-stone-500 mt-0.5">Analisis performa omzet kasir, distribusi metode pembayaran, dan ekspor data CSV</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button @click="exportCSV" class="px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                  <span>Unduh Laporan CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Toolbar & Filter -->
+            <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-stone-600">Rentang Waktu:</span>
+                <select v-model="reportsDateFilter" class="px-3 py-1.5 bg-warm-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-800 focus:outline-none">
+                  <option value="today">Hari Ini</option>
+                  <option value="week">7 Hari Terakhir</option>
+                  <option value="month">30 Hari Terakhir</option>
+                  <option value="all">Semua Riwayat</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-xs">
+                <div class="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">Total Penjualan Kotor</div>
+                <div class="text-2xl font-black text-stone-900">{{ Utils.formatIDR(reportTotalSales) }}</div>
+                <div class="mt-2 text-[11px] text-stone-500">Termasuk pajak PB1 (10%)</div>
+              </div>
+              <div class="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-xs">
+                <div class="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">Jumlah Transaksi</div>
+                <div class="text-2xl font-black text-stone-900">{{ reportTotalCount }} transaksi</div>
+                <div class="mt-2 text-[11px] text-stone-500">Pesanan selesai</div>
+              </div>
+              <div class="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-xs">
+                <div class="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">Rata-rata per Transaksi</div>
+                <div class="text-2xl font-black text-stone-900">{{ Utils.formatIDR(reportAOV) }}</div>
+                <div class="mt-2 text-[11px] text-stone-500">Rata-rata belanja pelanggan</div>
+              </div>
+            </div>
+
+            <!-- Payment Method Breakdown Progress Bars -->
+            <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-xs space-y-4">
+              <h3 class="font-black text-stone-900 text-sm">Distribusi Metode Pembayaran</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div v-for="item in reportPaymentBreakdown" :key="item.method" class="p-3 bg-warm-50 rounded-2xl border border-stone-200/80 space-y-2">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-stone-700">{{ item.method }}</span>
+                    <span class="font-black text-amber-950">{{ item.percent }}%</span>
+                  </div>
+                  <div class="w-full h-2 bg-warm-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-900 rounded-full" :style="{ width: item.percent + '%' }"></div>
+                  </div>
+                  <div class="text-[11px] font-semibold text-stone-500 text-right">{{ Utils.formatIDR(item.amount) }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detailed Transactions Table -->
+            <div class="bg-white rounded-3xl border border-stone-200 shadow-xs overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-warm-100 text-stone-500 uppercase tracking-wider text-[10px]">
+                    <tr>
+                      <th class="py-3 px-4 font-bold">No. Order</th>
+                      <th class="py-3 px-4 font-bold">Tanggal & Jam</th>
+                      <th class="py-3 px-4 font-bold">Kasir</th>
+                      <th class="py-3 px-4 font-bold">Pelanggan</th>
+                      <th class="py-3 px-4 font-bold">Metode</th>
+                      <th class="py-3 px-4 font-bold text-right">Total Transaksi</th>
+                      <th class="py-3 px-4 font-bold text-center">Struk</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-stone-100">
+                    <tr v-for="trx in filteredReportTransactions" :key="trx.id" class="hover:bg-warm-50 transition-colors">
+                      <td class="py-3 px-4 font-black text-stone-900">{{ trx.orderNumber }}</td>
+                      <td class="py-3 px-4 text-stone-500">{{ Utils.formatDateTime(trx.timestamp) }}</td>
+                      <td class="py-3 px-4 font-semibold text-stone-700">{{ trx.cashierName }}</td>
+                      <td class="py-3 px-4 text-stone-700">{{ trx.customerName }} ({{ trx.orderType }})</td>
+                      <td class="py-3 px-4">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                          {{ trx.paymentMethod }}
+                        </span>
+                      </td>
+                      <td class="py-3 px-4 font-black text-stone-900 text-right">{{ Utils.formatIDR(trx.total) }}</td>
+                      <td class="py-3 px-4 text-center">
+                        <button @click="viewTransactionReceipt(trx)" class="px-2.5 py-1 bg-warm-100 hover:bg-warm-200 text-stone-800 rounded-lg font-bold text-[11px]">
+                          Lihat Struk
+                        </button>
+                      </td>
+                    </tr>
+                    <tr v-if="filteredReportTransactions.length === 0">
+                      <td colspan="7" class="py-12 text-center text-stone-400">Tidak ada data transaksi pada rentang waktu ini</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =================================================================== -->
+          <!-- SCREEN 7: KELOLA PENGGUNA & HAK AKSES (ADMIN ONLY)                  -->
+          <!-- =================================================================== -->
+          <section v-if="currentScreen === 'users'" class="p-6 space-y-6 max-w-7xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 class="text-2xl font-black text-stone-900 tracking-tight">Kelola Pengguna & Hak Akses</h1>
+                <p class="text-xs text-stone-500 mt-0.5">Atur akun staf, hak akses peran (Admin vs Kasir), kredensial PIN login, dan status akun</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button 
+                  type="button" 
+                  @click="openAddUserModal" 
+                  class="px-4 py-2 bg-amber-900 hover:bg-amber-950 text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-2 transition-colors active-scale"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+                  <span>Tambah Pengguna Baru</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 4 SUMMARY CARDS -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <!-- Card 1: Total Pengguna -->
+              <div class="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-xs flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block mb-1">Total Staf / Akun</span>
+                  <div class="text-2xl font-black text-stone-900">{{ totalUsersCount }}</div>
+                  <span class="text-[11px] text-stone-500 font-medium">Terdaftar dalam sistem</span>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-stone-100 text-stone-700 flex items-center justify-center font-bold text-lg">
+                  👥
+                </div>
+              </div>
+
+              <!-- Card 2: Pengguna Aktif -->
+              <div class="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-xs flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block mb-1">Akun Aktif</span>
+                  <div class="text-2xl font-black text-emerald-800">{{ activeUsersCount }}</div>
+                  <span class="text-[11px] text-emerald-600 font-semibold">Dapat login & beroperasi</span>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-lg">
+                  ✓
+                </div>
+              </div>
+
+              <!-- Card 3: Admin / Owner -->
+              <div class="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-xs flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold text-amber-800 uppercase tracking-wider block mb-1">Admin / Owner</span>
+                  <div class="text-2xl font-black text-amber-950">{{ adminUsersCount }}</div>
+                  <span class="text-[11px] text-amber-800/80 font-medium">Akses Penuh Seluruh Sistem</span>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center font-bold text-lg">
+                  👑
+                </div>
+              </div>
+
+              <!-- Card 4: Kasir / Barista -->
+              <div class="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-xs flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block mb-1">Kasir (Barista)</span>
+                  <div class="text-2xl font-black text-stone-900">{{ kasirUsersCount }}</div>
+                  <span class="text-[11px] text-stone-500 font-medium">POS, Stok & Laci Kas</span>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold text-lg">
+                  ☕
+                </div>
+              </div>
+            </div>
+
+            <!-- Toolbar & Filter -->
+            <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                <div class="relative w-72">
+                  <input 
+                    type="text" 
+                    v-model="userSearchQuery" 
+                    placeholder="Cari nama atau username..." 
+                    class="w-full pl-9 pr-3 py-2 bg-warm-50 border border-stone-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-900"
+                  />
+                  <svg class="w-4 h-4 text-stone-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-stone-500">Filter Peran:</span>
+                  <select v-model="userRoleFilter" class="px-3 py-2 bg-warm-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-700 focus:outline-none">
+                    <option value="Semua">Semua Peran</option>
+                    <option value="admin">Admin / Owner</option>
+                    <option value="kasir">Kasir (Barista)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="text-xs text-stone-500 font-semibold">
+                Menampilkan <strong class="text-stone-900">{{ filteredUsers.length }}</strong> pengguna
+              </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-warm-100 text-stone-500 uppercase tracking-wider text-[10px]">
+                    <tr>
+                      <th class="py-3 px-4 font-bold">Pegawai / Staf</th>
+                      <th class="py-3 px-4 font-bold">Username / Login</th>
+                      <th class="py-3 px-4 font-bold">Peran (Role)</th>
+                      <th class="py-3 px-4 font-bold">Hak Akses Sistem</th>
+                      <th class="py-3 px-4 font-bold">PIN Login</th>
+                      <th class="py-3 px-4 font-bold">Status</th>
+                      <th class="py-3 px-4 font-bold text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-stone-100">
+                    <tr v-for="user in filteredUsers" :key="user.id" class="hover:bg-warm-50/60 transition-colors">
+                      <td class="py-3 px-4">
+                        <div class="flex items-center gap-2.5">
+                          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-950 flex items-center justify-center font-bold text-base border border-amber-200 shadow-2xs">
+                            {{ user.avatar || (user.role === 'admin' || user.role === 'owner' ? '👑' : '☕') }}
+                          </div>
+                          <div>
+                            <span class="font-extrabold text-stone-900 text-xs block">{{ user.name }}</span>
+                            <span v-if="user.id === currentUser?.id" class="text-[10px] text-amber-800 font-bold bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200 inline-block mt-0.5">Akun Anda Saat Ini</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="py-3 px-4 font-mono font-bold text-stone-700">
+                        @{{ user.username }}
+                      </td>
+                      <td class="py-3 px-4">
+                        <span 
+                          :class="['px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1.5 border', 
+                            user.role === 'admin' || user.role === 'owner' 
+                              ? 'bg-amber-100 text-amber-900 border-amber-300' 
+                              : 'bg-emerald-50 text-emerald-800 border-emerald-200']"
+                        >
+                          <span>{{ user.role === 'admin' || user.role === 'owner' ? '👑' : '☕' }}</span>
+                          <span>{{ user.role === 'admin' || user.role === 'owner' ? 'Admin / Owner' : 'Kasir (Barista)' }}</span>
+                        </span>
+                      </td>
+                      <td class="py-3 px-4 text-stone-600 max-w-xs">
+                        <div v-if="user.role === 'admin' || user.role === 'owner'" class="flex items-center gap-1.5 text-[11px] text-amber-900 font-semibold">
+                          <svg class="w-4 h-4 text-amber-700 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                          <span>Akses Penuh: Dashboard, Menu, HPP/BOM, Laporan, User</span>
+                        </div>
+                        <div v-else class="flex items-center gap-1.5 text-[11px] text-stone-600 font-medium">
+                          <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                          <span>Akses Terbatas: Terminal POS, Restock Stok, Shift Laci</span>
+                        </div>
+                      </td>
+                      <td class="py-3 px-4 font-mono font-bold text-stone-800 tracking-widest">
+                        •••• ({{ user.pin }})
+                      </td>
+                      <td class="py-3 px-4">
+                        <button 
+                          type="button" 
+                          @click="toggleUserStatus(user)"
+                          :disabled="user.id === currentUser?.id"
+                          :title="user.id === currentUser?.id ? 'Tidak dapat menonaktifkan akun sendiri' : 'Klik untuk ubah status aktif/nonaktif'"
+                          :class="['px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors flex items-center gap-1', 
+                            user.status === 'active' 
+                              ? 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200' 
+                              : 'bg-stone-100 text-stone-500 border-stone-300 hover:bg-stone-200']"
+                        >
+                          <span :class="['w-1.5 h-1.5 rounded-full', user.status === 'active' ? 'bg-emerald-600' : 'bg-stone-400']"></span>
+                          <span>{{ user.status === 'active' ? 'Aktif' : 'Nonaktif' }}</span>
+                        </button>
+                      </td>
+                      <td class="py-3 px-4 text-center">
+                        <div class="flex items-center justify-center gap-1.5">
+                          <!-- Edit User -->
+                          <button 
+                            type="button" 
+                            @click="openEditUserModal(user)" 
+                            class="p-1.5 text-stone-500 hover:text-amber-900 hover:bg-amber-50 rounded-lg transition-colors" 
+                            title="Edit Data Pengguna & PIN"
+                          >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                          </button>
+
+                          <!-- Delete User -->
+                          <button 
+                            type="button" 
+                            @click="deleteUser(user)" 
+                            :disabled="user.id === currentUser?.id"
+                            :class="['p-1.5 rounded-lg transition-colors', user.id === currentUser?.id ? 'text-stone-300 cursor-not-allowed' : 'text-stone-400 hover:text-rose-700 hover:bg-rose-50']"
+                            :title="user.id === currentUser?.id ? 'Tidak dapat menghapus akun sendiri' : 'Hapus Pengguna'"
+                          >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr v-if="filteredUsers.length === 0">
+                      <td colspan="7" class="py-12 text-center text-stone-400 font-medium">
+                        Tidak ada pengguna ditemukan dengan kriteria pencarian ini.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+        </main>
+      </div>
+
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL: PRODUCT CUSTOMIZATION & MODIFIERS (Espresso, Milk, Ice, Sugar)     -->
+    <!-- ========================================================================= -->
+    <div v-if="showModifierModal" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full border border-stone-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div v-if="activeCustomizingProduct" class="p-6">
+          
+          <!-- Product Header -->
+          <div class="flex items-start justify-between pb-4 border-b border-stone-200">
+            <div class="flex items-center gap-3">
+              <img :src="activeCustomizingProduct.image" class="w-14 h-14 rounded-2xl object-cover border border-stone-200 shadow-xs" onerror="this.src='https://images.unsplash.com/photo-1509785307050-d4066910ec1e?w=500&auto=format&fit=crop&q=80'" />
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full">{{ activeCustomizingProduct.category }}</span>
+                <h3 class="text-base font-black text-stone-900 mt-1">{{ activeCustomizingProduct.name }}</h3>
+                <p class="text-xs font-bold text-amber-950">{{ Utils.formatIDR(activeCustomizingProduct.price) }}</p>
+              </div>
+            </div>
+            <button @click="closeModifierModal" class="text-stone-400 hover:text-stone-600 p-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+
+          <!-- Modifiers Form -->
+          <div class="space-y-4 py-4 max-h-[60vh] overflow-y-auto pr-1">
+            
+            <!-- 1. UKURAN CUP (CIRCLES) -->
+            <div>
+              <label class="block text-xs font-bold text-stone-700 uppercase tracking-wide mb-2">UKURAN CUP</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button 
+                  type="button" 
+                  @click="modifierForm.size = 'Regular'"
+                  :class="['p-3 rounded-2xl border transition-all flex items-center justify-between text-left', modifierForm.size === 'Regular' ? 'border-amber-800 bg-amber-50/70 shadow-xs ring-1 ring-amber-800/20' : 'border-stone-200 bg-white hover:border-amber-700/50']"
+                >
+                  <div class="flex items-center gap-2.5">
+                    <div :class="['w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0', modifierForm.size === 'Regular' ? 'border-amber-900 bg-white' : 'border-stone-300 bg-white']">
+                      <div v-if="modifierForm.size === 'Regular'" class="w-2 h-2 rounded-full bg-amber-900"></div>
+                    </div>
+                    <span class="font-bold text-xs text-stone-900">Regular (12oz)</span>
+                  </div>
+                  <span class="text-[11px] font-semibold text-stone-400">+Rp 0</span>
+                </button>
+
+                <button 
+                  type="button" 
+                  @click="modifierForm.size = 'Large'"
+                  :class="['p-3 rounded-2xl border transition-all flex items-center justify-between text-left', modifierForm.size === 'Large' ? 'border-amber-800 bg-amber-50/70 shadow-xs ring-1 ring-amber-800/20' : 'border-stone-200 bg-white hover:border-amber-700/50']"
+                >
+                  <div class="flex items-center gap-2.5">
+                    <div :class="['w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0', modifierForm.size === 'Large' ? 'border-amber-900 bg-white' : 'border-stone-300 bg-white']">
+                      <div v-if="modifierForm.size === 'Large'" class="w-2 h-2 rounded-full bg-amber-900"></div>
+                    </div>
+                    <span class="font-bold text-xs text-stone-900">Large (16oz)</span>
+                  </div>
+                  <span class="text-[11px] font-bold text-amber-900">+Rp 5.000</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. PILIHAN SUSU (CIRCLES) -->
+            <div v-if="activeCustomizingProduct.category === 'Espresso Based' || activeCustomizingProduct.category === 'Non-Coffee'">
+              <label class="block text-xs font-bold text-stone-700 uppercase tracking-wide mb-2">PILIHAN SUSU (DAIRY / PLANT-BASED)</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button 
+                  type="button" 
+                  @click="modifierForm.milk = 'Fresh Milk'"
+                  :class="['p-3 rounded-2xl border transition-all flex items-center justify-between text-left', modifierForm.milk === 'Fresh Milk' ? 'border-amber-800 bg-amber-50/70 shadow-xs ring-1 ring-amber-800/20' : 'border-stone-200 bg-white hover:border-amber-700/50']"
+                >
+                  <div class="flex items-center gap-2.5">
+                    <div :class="['w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0', modifierForm.milk === 'Fresh Milk' ? 'border-amber-900 bg-white' : 'border-stone-300 bg-white']">
+                      <div v-if="modifierForm.milk === 'Fresh Milk'" class="w-2 h-2 rounded-full bg-amber-900"></div>
+                    </div>
+                    <span class="font-bold text-xs text-stone-900">Fresh Milk</span>
+                  </div>
+                  <span class="text-[11px] font-semibold text-stone-400">+Rp 0</span>
+                </button>
+
+                <button 
+                  type="button" 
+                  @click="modifierForm.milk = 'Oat Milk'"
+                  :class="['p-3 rounded-2xl border transition-all flex items-center justify-between text-left', modifierForm.milk === 'Oat Milk' ? 'border-amber-800 bg-amber-50/70 shadow-xs ring-1 ring-amber-800/20' : 'border-stone-200 bg-white hover:border-amber-700/50']"
+                >
+                  <div class="flex items-center gap-2.5">
+                    <div :class="['w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0', modifierForm.milk === 'Oat Milk' ? 'border-amber-900 bg-white' : 'border-stone-300 bg-white']">
+                      <div v-if="modifierForm.milk === 'Oat Milk'" class="w-2 h-2 rounded-full bg-amber-900"></div>
+                    </div>
+                    <span class="font-bold text-xs text-stone-900">Oat Milk (Oatly)</span>
+                  </div>
+                  <span class="text-[11px] font-bold text-amber-900">+Rp 6.000</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. TINGKAT MANIS (SUGAR LEVEL - CIRCLES MATCHING OATMILK / SIZE PER REQUEST #5) -->
+            <div>
+              <label class="block text-xs font-bold text-stone-700 uppercase tracking-wide mb-2">TINGKAT MANIS (SUGAR LEVEL)</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button 
+                  v-for="sugarOpt in ['Normal', 'Less Sugar', 'No Sugar']" 
+                  :key="sugarOpt"
+                  type="button" 
+                  @click="modifierForm.sugar = sugarOpt"
+                  :class="['p-2.5 rounded-2xl border transition-all flex items-center gap-2 text-left', modifierForm.sugar === sugarOpt ? 'border-amber-800 bg-amber-50/70 shadow-xs ring-1 ring-amber-800/20' : 'border-stone-200 bg-white hover:border-amber-700/50']"
+                >
+                  <div :class="['w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0', modifierForm.sugar === sugarOpt ? 'border-amber-900 bg-white' : 'border-stone-300 bg-white']">
+                    <div v-if="modifierForm.sugar === sugarOpt" class="w-2 h-2 rounded-full bg-amber-900"></div>
+                  </div>
+                  <span class="font-bold text-[11px] text-stone-900">
+                    {{ sugarOpt === 'Normal' ? 'Normal (100%)' : sugarOpt === 'Less Sugar' ? 'Less (50%)' : 'No Sugar' }}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 4. TINGKAT ES (ICE LEVEL - CIRCLES MATCHING OATMILK / SIZE PER REQUEST #5) -->
+            <div>
+              <label class="block text-xs font-bold text-stone-700 uppercase tracking-wide mb-2">TINGKAT ES (ICE LEVEL)</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button 
+                  v-for="iceOpt in ['Normal Ice', 'Less Ice', 'Panas (Hot)']" 
+                  :key="iceOpt"
+                  type="button" 
+                  @click="modifierForm.ice = iceOpt"
+                  :class="['p-2.5 rounded-2xl border transition-all flex items-center gap-2 text-left', modifierForm.ice === iceOpt ? 'border-amber-800 bg-amber-50/70 shadow-xs ring-1 ring-amber-800/20' : 'border-stone-200 bg-white hover:border-amber-700/50']"
+                >
+                  <div :class="['w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0', modifierForm.ice === iceOpt ? 'border-amber-900 bg-white' : 'border-stone-300 bg-white']">
+                    <div v-if="modifierForm.ice === iceOpt" class="w-2 h-2 rounded-full bg-amber-900"></div>
+                  </div>
+                  <span class="font-bold text-[11px] text-stone-900">{{ iceOpt }}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 5. TAMBAHAN ESPRESSO SHOT -->
+            <div>
+              <label class="block text-xs font-bold text-stone-700 uppercase tracking-wide mb-2">TAMBAHAN ESPRESSO SHOT</label>
+              <label class="p-3 rounded-2xl border border-stone-200 flex items-center justify-between cursor-pointer hover:border-amber-800 transition-colors">
+                <div class="flex items-center gap-2.5">
+                  <input type="checkbox" v-model="modifierForm.extraShot" class="w-4 h-4 rounded text-amber-900 focus:ring-amber-900" />
+                  <span class="font-bold text-xs text-stone-900">+1 Extra Espresso Shot</span>
+                </div>
+                <span class="text-xs font-bold text-amber-900">+Rp 7.000</span>
+              </label>
+            </div>
+
+            <!-- 6. CATATAN KHUSUS (NOTES) -->
+            <div>
+              <label class="block text-xs font-bold text-stone-700 uppercase tracking-wide mb-1.5">CATATAN KHUSUS (NOTES)</label>
+              <input 
+                type="text" 
+                v-model="modifierForm.notes" 
+                placeholder="Contoh: Pisahkan es, jangan terlalu manis..." 
+                class="w-full px-3.5 py-2.5 bg-warm-50 border border-stone-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-900 focus:bg-white"
+              />
+            </div>
+
+          </div>
+
+          <!-- Modal Footer: Live Price & Add Button -->
+          <div class="pt-4 border-t border-stone-200 flex items-center justify-between gap-4">
+            <div>
+              <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Total Item</span>
+              <span class="text-lg font-black text-amber-950">{{ Utils.formatIDR(modifierCalculatedUnitPrice) }}</span>
+            </div>
+            <button 
+              type="button" 
+              @click="submitModifierModal" 
+              class="px-6 py-3 bg-amber-900 hover:bg-amber-950 text-white font-extrabold text-xs rounded-2xl shadow-md active-scale transition-all flex items-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+              <span>Tambah ke Keranjang</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- SCREEN 4: CHECKOUT PAYMENT MODAL DIALOG                                   -->
+    <!-- ========================================================================= -->
+    <div v-if="showCheckoutModal" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-lg w-full border border-stone-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div class="p-6">
+          
+          <!-- Header -->
+          <div class="flex items-start justify-between pb-4 border-b border-stone-200">
+            <div>
+              <span class="text-[10px] font-black uppercase tracking-wider text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full">Checkout Kasir</span>
+              <h3 class="text-lg font-black text-stone-900 mt-1">Pembayaran Pesanan</h3>
+              <p class="text-xs text-stone-500">Tipe: <strong class="text-stone-800">{{ orderType }}</strong> • Pelanggan: <strong class="text-stone-800">{{ customerName || 'Pelanggan' }}</strong></p>
+            </div>
+            <button @click="closeCheckoutModal" class="text-stone-400 hover:text-stone-600 p-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+
+          <!-- Total Tagihan Header Banner -->
+          <div class="my-4 p-4 bg-warm-50 rounded-2xl border border-stone-200 flex items-center justify-between">
+            <span class="text-xs font-bold text-stone-600 uppercase tracking-wider">Total Tagihan Final</span>
+            <span class="text-2xl font-black text-amber-950">{{ Utils.formatIDR(cartTotal) }}</span>
+          </div>
+
+          <!-- Multi-Payment Method Tabs -->
+          <div class="space-y-3">
+            <label class="block text-xs font-bold text-stone-700 uppercase tracking-wide">Pilih Metode Pembayaran</label>
+            <div class="grid grid-cols-4 gap-2">
+              <button 
+                v-for="m in ['Tunai', 'QRIS', 'Transfer Bank', 'E-Wallet']" 
+                :key="m"
+                type="button" 
+                @click="setPaymentMethod(m)"
+                :class="['p-3 rounded-2xl border flex flex-col items-center justify-center gap-1.5 transition-all text-xs font-bold', checkoutPaymentMethod === m ? 'bg-amber-900 border-amber-900 text-white shadow-md' : 'bg-white border-stone-200 text-stone-700 hover:border-amber-700/50']"
+              >
+                <span>{{ m }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Method View -->
+          <div class="py-4 border-t border-stone-100 mt-4">
+            
+            <!-- 1. TUNAI -->
+            <div v-if="checkoutPaymentMethod === 'Tunai'" class="space-y-4">
+              <!-- Quick Cash Chips -->
+              <div>
+                <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-2">Pilihan Cepat Nominal Uang</label>
+                <div class="grid grid-cols-4 gap-2">
+                  <button 
+                    v-for="s in cashShortcuts" 
+                    :key="s.label"
+                    type="button" 
+                    @click="setCashReceivedPreset(s.amount)"
+                    :class="['py-2 px-2 rounded-xl text-xs font-bold border transition-all', checkoutCashReceived === s.amount ? 'bg-amber-100 border-amber-800 text-amber-950 font-black ring-2 ring-amber-800/20' : 'bg-warm-50 border-stone-200 text-stone-800 hover:border-amber-600']"
+                  >
+                    {{ s.label }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Cash Input -->
+              <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">Jumlah Uang Diterima</label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-3 text-stone-400 font-bold text-sm">Rp</span>
+                  <input 
+                    type="number" 
+                    v-model.number="checkoutCashReceived" 
+                    class="w-full pl-11 pr-4 py-2.5 bg-white border border-stone-300 rounded-xl font-bold text-lg text-stone-900 focus:outline-none focus:border-amber-800 focus:ring-1 focus:ring-amber-800"
+                    placeholder="0"
+                  />
+                </div>
+              </div>
+
+              <!-- Change Calculation Display -->
+              <div :class="['p-4 rounded-2xl border transition-all', isCashSufficient ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200']">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span :class="['text-xs font-bold uppercase tracking-wide block', isCashSufficient ? 'text-emerald-800' : 'text-rose-800']">
+                      {{ isCashSufficient ? 'Uang Kembalian' : 'Uang Pembayaran Kurang' }}
+                    </span>
+                    <span :class="['text-2xl font-black', isCashSufficient ? 'text-emerald-700' : 'text-rose-600']">
+                      {{ isCashSufficient ? Utils.formatIDR(checkoutCashChange) : Utils.formatIDR(cartTotal - checkoutCashReceived) }}
+                    </span>
+                  </div>
+                  <div :class="['w-10 h-10 rounded-full flex items-center justify-center', isCashSufficient ? 'bg-emerald-200/60 text-emerald-800' : 'bg-rose-200/60 text-rose-800']">
+                    <svg v-if="isCashSufficient" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                    <svg v-else class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. QRIS -->
+            <div v-else-if="checkoutPaymentMethod === 'QRIS'" class="text-center py-2 space-y-3">
+              <div class="bg-white p-4 rounded-2xl border border-stone-200 inline-block shadow-xs">
+                <div class="relative w-44 h-44 bg-stone-900 rounded-xl p-2 mx-auto flex flex-col justify-between items-center text-white">
+                  <div class="text-[9px] font-bold tracking-widest uppercase bg-stone-800 w-full py-0.5 rounded text-center">QRIS • STANDAR PEMBAYARAN</div>
+                  <div class="bg-white p-2 rounded-lg">
+                    <svg class="w-24 h-24 text-stone-950" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm8-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm11-2h2v2h-2v-2zm3 0h2v2h-2v-2zm-3 3h2v2h-2v-2zm3 0h2v2h-2v-2zm-3 3h2v2h-2v-2zm3 0h2v2h-2v-2zm-6-6h2v5h-2v-5zm6-5h2v2h-2V7z"/>
+                    </svg>
+                  </div>
+                  <div class="text-[10px] font-black text-amber-300">KEDAI RUMBUR ARTISANAL</div>
+                </div>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-stone-700">Scan QR Code menggunakan GoPay, OVO, BCA, atau m-Banking</p>
+                <p class="text-[11px] text-stone-400 mt-0.5">Nominal: <strong class="text-stone-900">{{ Utils.formatIDR(cartTotal) }}</strong></p>
+              </div>
+              <button 
+                type="button" 
+                @click="simulateQRISSuccess" 
+                class="px-4 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold rounded-xl transition-colors border border-emerald-300"
+              >
+                ⚡ Simulasikan Pembayaran QRIS Sukses
+              </button>
+            </div>
+
+            <!-- 3. TRANSFER BANK -->
+            <div v-else-if="checkoutPaymentMethod === 'Transfer Bank'" class="space-y-3 py-1">
+              <p class="text-xs text-stone-600 font-medium">Pilih Virtual Account Kedai Rumbur:</p>
+              <div class="space-y-2">
+                <div class="p-3 rounded-2xl border border-amber-800/40 bg-amber-50/50 flex items-center justify-between">
+                  <div>
+                    <span class="text-xs font-extrabold text-stone-900 block">BCA Virtual Account</span>
+                    <span class="text-sm font-mono font-bold text-amber-950 tracking-wider">8277 0812 3991 002</span>
+                  </div>
+                  <button @click="showToast('Nomor VA BCA disalin', 'info')" class="text-xs font-bold text-amber-900 hover:underline">Salin</button>
+                </div>
+                <div class="p-3 rounded-2xl border border-stone-200 bg-white flex items-center justify-between">
+                  <div>
+                    <span class="text-xs font-bold text-stone-800 block">Mandiri VA</span>
+                    <span class="text-sm font-mono font-bold text-stone-600 tracking-wider">8901 0812 3991 002</span>
+                  </div>
+                  <button @click="showToast('Nomor VA Mandiri disalin', 'info')" class="text-xs font-bold text-stone-500 hover:underline">Salin</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. E-WALLET -->
+            <div v-else-if="checkoutPaymentMethod === 'E-Wallet'" class="space-y-3 py-2">
+              <label class="block text-xs font-bold text-stone-700 uppercase tracking-wide">Pilih Dompet Digital</label>
+              <div class="grid grid-cols-4 gap-2">
+                <button type="button" class="p-2.5 border rounded-xl text-center bg-white hover:border-amber-900">
+                  <span class="text-xs font-bold text-sky-600">GoPay</span>
+                </button>
+                <button type="button" class="p-2.5 border rounded-xl text-center bg-white hover:border-amber-900">
+                  <span class="text-xs font-bold text-purple-600">OVO</span>
+                </button>
+                <button type="button" class="p-2.5 border rounded-xl text-center bg-white hover:border-amber-900">
+                  <span class="text-xs font-bold text-blue-500">DANA</span>
+                </button>
+                <button type="button" class="p-2.5 border rounded-xl text-center bg-white hover:border-amber-900">
+                  <span class="text-xs font-bold text-orange-600">Shopee</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Modal Actions -->
+          <div class="pt-4 border-t border-stone-200 flex items-center justify-end gap-3">
+            <button 
+              type="button" 
+              @click="closeCheckoutModal" 
+              class="px-4 py-2.5 text-stone-600 hover:bg-stone-100 rounded-xl text-xs font-bold"
+            >
+              Batal
+            </button>
+            <button 
+              type="button" 
+              @click="processPayment" 
+              :disabled="!isCashSufficient"
+              class="px-6 py-3 bg-amber-950 hover:bg-black disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-black text-xs rounded-2xl shadow-lg shadow-amber-950/20 active-scale transition-all flex items-center gap-2"
+            >
+              <span>Selesaikan Pembayaran & Cetak Struk</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL: RECEIPT & THERMAL PRINT PREVIEW                                    -->
+    <!-- ========================================================================= -->
+    <div v-if="showReceiptModal" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full border border-stone-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div v-if="completedTransaction" class="p-6 max-h-[85vh] overflow-y-auto">
+          
+          <!-- Success Header -->
+          <div class="text-center pb-4 mb-4 border-b border-stone-200">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-2 shadow-sm">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h3 class="text-lg font-black text-stone-900">Transaksi Berhasil!</h3>
+            <p class="text-xs text-stone-500">Struk siap dicetak & stok bahan baku telah otomatis terpotong</p>
+          </div>
+
+          <!-- BOM Auto Deduction Badge Alert -->
+          <div v-if="deductionLogs.length > 0" class="mb-4 p-3 bg-amber-50/80 border border-amber-200 rounded-2xl text-xs space-y-1.5">
+            <div class="flex items-center gap-1.5 font-bold text-amber-950">
+              <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <span>Otomatisasi Stok Bahan Baku (BOM Deduksi):</span>
+            </div>
+            <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-stone-600 pl-5">
+              <div v-for="(d, idx) in deductionLogs" :key="idx">
+                • <span class="font-medium text-stone-900">{{ d.materialName }}</span>: <span class="text-rose-700 font-bold">-{{ d.amount }} {{ d.unit }}</span> (Sisa: {{ d.remaining }} {{ d.unit }})
+              </div>
+            </div>
+          </div>
+
+          <!-- Printable Thermal Receipt -->
+          <div id="printable-thermal-receipt" class="receipt-paper mx-auto bg-white border border-stone-300 p-5 rounded-lg shadow-inner max-w-xs font-mono text-[11px] text-stone-800 leading-tight">
+            <div class="text-center pb-3 border-b border-dashed border-stone-400">
+              <h2 class="text-base font-black tracking-wider text-stone-950">KEDAI RUMBUR</h2>
+              <p class="text-[10px] text-stone-600">Artisanal Coffee & Roastery</p>
+              <p class="text-[9px] text-stone-500">Jl. Senopati No. 42, Jakarta Selatan</p>
+              <p class="text-[9px] text-stone-500">Telp: 0812-8899-2345</p>
+            </div>
+
+            <div class="py-2 border-b border-dashed border-stone-400 text-[10px] space-y-0.5">
+              <div class="flex justify-between">
+                <span>No. Nota:</span>
+                <span class="font-bold">{{ completedTransaction.id }} ({{ completedTransaction.orderNumber }})</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Waktu:</span>
+                <span>{{ Utils.formatDateTime(completedTransaction.timestamp) }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Kasir:</span>
+                <span>{{ completedTransaction.cashierName }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Pelanggan:</span>
+                <span>{{ completedTransaction.customerName }} ({{ completedTransaction.orderType }})</span>
+              </div>
+            </div>
+
+            <!-- Items -->
+            <div class="py-2.5 border-b border-dashed border-stone-400 space-y-2">
+              <div v-for="(item, i) in completedTransaction.items" :key="i">
+                <div class="flex justify-between font-bold">
+                  <span class="truncate max-w-[170px]">{{ item.name }}</span>
+                  <span>{{ Utils.formatIDR(item.subtotal) }}</span>
+                </div>
+                <div class="text-[9px] text-stone-500 flex justify-between">
+                  <span>{{ item.quantity }} x {{ Utils.formatIDR(item.unitPrice) }}</span>
+                  <span v-if="item.modifiers?.size">{{ item.modifiers.size }}</span>
+                </div>
+                <div v-if="item.modifiers?.notes" class="text-[8px] italic text-stone-500">Note: {{ item.modifiers.notes }}</div>
+              </div>
+            </div>
+
+            <!-- Totals -->
+            <div class="py-2 border-b border-dashed border-stone-400 space-y-1">
+              <div class="flex justify-between">
+                <span>Subtotal:</span>
+                <span>{{ Utils.formatIDR(completedTransaction.subtotal) }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span>PB1 / Pajak (10%):</span>
+                <span>{{ Utils.formatIDR(completedTransaction.tax) }}</span>
+              </div>
+              <div class="flex justify-between text-sm font-black pt-1 border-t border-stone-300">
+                <span>TOTAL:</span>
+                <span>{{ Utils.formatIDR(completedTransaction.total) }}</span>
+              </div>
+            </div>
+
+            <!-- Payment Breakdown -->
+            <div class="py-2 border-b border-dashed border-stone-400 space-y-0.5 text-[10px]">
+              <div class="flex justify-between">
+                <span>Metode:</span>
+                <span class="font-bold">{{ completedTransaction.paymentMethod }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Bayar:</span>
+                <span>{{ Utils.formatIDR(completedTransaction.cashReceived) }}</span>
+              </div>
+              <div class="flex justify-between font-bold">
+                <span>Kembali:</span>
+                <span>{{ Utils.formatIDR(completedTransaction.change) }}</span>
+              </div>
+            </div>
+
+            <div class="pt-3 text-center text-[9px] text-stone-500 space-y-0.5">
+              <p>Terima kasih atas kunjungan Anda!</p>
+              <p>Follow IG: @kedairumbur.coffee</p>
+              <p class="font-bold pt-1">*** SIMPAN STRUK INI SEBAGAI BUKTI ***</p>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="pt-4 border-t border-stone-200 flex items-center justify-between gap-3 mt-4">
+            <button 
+              type="button" 
+              @click="printReceipt" 
+              class="flex-1 py-2.5 bg-stone-900 hover:bg-black text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span>Cetak Struk (Thermal)</span>
+            </button>
+            <button 
+              type="button" 
+              @click="closeReceiptModal" 
+              class="px-5 py-2.5 bg-amber-900 hover:bg-amber-950 text-white text-xs font-bold rounded-xl shadow-md"
+            >
+              Selesai / Transaksi Baru
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL: RESTOCK RAW MATERIAL                                               -->
+    <!-- ========================================================================= -->
+    <div v-if="showRestockModal" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full border border-stone-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div v-if="restockTargetMaterial" class="p-6">
+          <div class="flex items-start justify-between pb-4 border-b border-stone-200">
+            <div>
+              <span class="text-[10px] font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full uppercase">Restock Masuk</span>
+              <h3 class="text-base font-black text-stone-900 mt-1">{{ restockTargetMaterial.name }}</h3>
+              <p class="text-xs text-stone-500">Sisa stok saat ini: <strong>{{ restockTargetMaterial.stock }} {{ restockTargetMaterial.unit }}</strong></p>
+            </div>
+            <button @click="closeRestockModal" class="text-stone-400 hover:text-stone-600 p-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+
+          <form @submit.prevent="submitRestock" class="space-y-4 py-4">
+            <div>
+              <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Jumlah Tambahan Stok ({{ restockTargetMaterial.unit }})</label>
+              <input type="number" v-model.number="restockAmount" required min="1" class="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl text-lg font-bold text-stone-900 focus:border-amber-900 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Catatan / No. Surat Jalan Supplier</label>
+              <input type="text" v-model="restockNotes" class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-xs font-semibold focus:border-amber-900 focus:outline-none" />
+            </div>
+
+            <div class="pt-4 border-t border-stone-200 flex items-center justify-end gap-2">
+              <button type="button" @click="closeRestockModal" class="px-4 py-2 text-stone-600 hover:bg-stone-100 rounded-xl text-xs font-bold">Batal</button>
+              <button type="submit" class="px-5 py-2.5 bg-amber-900 hover:bg-amber-950 text-white rounded-xl text-xs font-bold shadow-md">Simpan Restock</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL: ADD / EDIT RAW MATERIAL                                            -->
+    <!-- ========================================================================= -->
+    <div v-if="showMaterialFormModal" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full border border-stone-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div class="p-6">
+          <div class="flex items-start justify-between pb-4 border-b border-stone-200">
+            <div>
+              <h3 class="text-base font-black text-stone-900">{{ materialFormMode === 'add' ? 'Tambah Bahan Baku Baru' : 'Ubah Bahan Baku' }}</h3>
+              <p class="text-xs text-stone-500">Master data bahan mentah untuk perhitungan BOM</p>
+            </div>
+            <button @click="closeMaterialFormModal" class="text-stone-400 hover:text-stone-600 p-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+
+          <form @submit.prevent="submitMaterialForm" class="space-y-3 py-4 text-xs">
+            <div>
+              <label class="block font-bold text-stone-700 uppercase mb-1">Nama Bahan Baku</label>
+              <input type="text" v-model="materialFormData.name" required class="w-full px-3 py-2 border rounded-xl font-bold focus:border-amber-900 focus:outline-none" placeholder="Biji Kopi Arabica Gayo" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold text-stone-700 uppercase mb-1">Kategori</label>
+                <select v-model="materialFormData.category" class="w-full px-3 py-2 border rounded-xl font-semibold focus:border-amber-900 focus:outline-none">
+                  <option value="Biji Kopi">Biji Kopi</option>
+                  <option value="Susu & Dairy">Susu & Dairy</option>
+                  <option value="Sirup & Pemanis">Sirup & Pemanis</option>
+                  <option value="Powder">Powder</option>
+                  <option value="Kemasan">Kemasan</option>
+                  <option value="Pastry">Pastry</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-stone-700 uppercase mb-1">Satuan Unit</label>
+                <select v-model="materialFormData.unit" class="w-full px-3 py-2 border rounded-xl font-semibold focus:border-amber-900 focus:outline-none">
+                  <option value="g">Gram (g)</option>
+                  <option value="ml">Mililiter (ml)</option>
+                  <option value="pcs">Pieces (pcs)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold text-stone-700 uppercase mb-1">Stok Awal</label>
+                <input type="number" v-model.number="materialFormData.stock" required min="0" class="w-full px-3 py-2 border rounded-xl font-bold focus:border-amber-900 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block font-bold text-stone-700 uppercase mb-1">Batas Minimum (Alert)</label>
+                <input type="number" v-model.number="materialFormData.minStock" required min="0" class="w-full px-3 py-2 border rounded-xl font-bold focus:border-amber-900 focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-bold text-stone-700 uppercase mb-1">Biaya / Harga Modal Per Satuan Unit (Rp)</label>
+              <input type="number" v-model.number="materialFormData.costPerUnit" required min="0" class="w-full px-3 py-2 border rounded-xl font-bold focus:border-amber-900 focus:outline-none" />
+            </div>
+
+            <div class="pt-4 border-t border-stone-200 flex items-center justify-end gap-2">
+              <button type="button" @click="closeMaterialFormModal" class="px-4 py-2 text-stone-600 hover:bg-stone-100 rounded-xl font-bold">Batal</button>
+              <button type="submit" class="px-5 py-2.5 bg-amber-900 hover:bg-amber-950 text-white rounded-xl font-bold shadow-md">Simpan Data</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL: ADD INGREDIENT TO RECIPE (BOM)                                     -->
+    <!-- ========================================================================= -->
+    <div v-if="showBomAddModal" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full border border-stone-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div class="p-6">
+          <div class="flex items-start justify-between pb-4 border-b border-stone-200">
+            <div>
+              <h3 class="text-base font-black text-stone-900">Tambah Bahan Baku ke Resep</h3>
+              <p class="text-xs text-stone-500">Menu: <strong class="text-stone-800">{{ selectedBomProduct?.name }}</strong></p>
+            </div>
+            <button @click="closeBomAddModal" class="text-stone-400 hover:text-stone-600 p-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+
+          <form @submit.prevent="submitBomAdd" class="space-y-4 py-4 text-xs">
+            <div>
+              <label class="block font-bold text-stone-700 uppercase mb-1">Pilih Bahan Baku</label>
+              <select v-model="bomAddMaterialId" class="w-full px-3.5 py-2.5 border rounded-xl font-bold focus:border-amber-900 focus:outline-none">
+                <option v-for="mat in materials" :key="mat.id" :value="mat.id">
+                  {{ mat.name }} ({{ mat.unit }}) - Rp {{ mat.costPerUnit }}/{{ mat.unit }}
+                </option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-bold text-stone-700 uppercase mb-1">Kebutuhan Per 1 Porsi Cup</label>
+              <input type="number" v-model.number="bomAddQuantity" required min="1" step="any" class="w-full px-3.5 py-2.5 border rounded-xl font-bold text-base focus:border-amber-900 focus:outline-none" />
+            </div>
+
+            <div class="pt-4 border-t border-stone-200 flex items-center justify-end gap-2">
+              <button type="button" @click="closeBomAddModal" class="px-4 py-2 text-stone-600 hover:bg-stone-100 rounded-xl font-bold">Batal</button>
+              <button type="submit" class="px-5 py-2.5 bg-amber-900 hover:bg-amber-950 text-white rounded-xl font-bold shadow-md">Tambahkan ke Resep</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL: ADD / EDIT PRODUCT MENU (WITH FILE UPLOAD PER REQUEST #2)          -->
+    <!-- ========================================================================= -->
+    <div v-if="showMenuFormModal" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-lg w-full border border-stone-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div class="p-6">
+          <div class="flex items-start justify-between pb-4 border-b border-stone-200">
+            <div>
+              <h3 class="text-base font-black text-stone-900">{{ menuFormMode === 'add' ? 'Tambah Menu Kopi Baru' : 'Ubah Menu Kopi' }}</h3>
+              <p class="text-xs text-stone-500">Atur katalog produk & unggah media foto produk langsung</p>
+            </div>
+            <button @click="closeMenuFormModal" class="text-stone-400 hover:text-stone-600 p-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+
+          <form @submit.prevent="submitMenuForm" class="space-y-4 py-4 text-xs">
+            <div>
+              <label class="block font-bold text-stone-700 uppercase mb-1">Nama Menu Minuman / Makanan</label>
+              <input type="text" v-model="menuFormData.name" required class="w-full px-3.5 py-2.5 border rounded-xl font-bold text-sm focus:border-amber-900 focus:outline-none" placeholder="Contoh: Sea Salt Caramel Latte" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-stone-700 uppercase mb-1">Kategori</label>
+                <select v-model="menuFormData.category" class="w-full px-3 py-2 border rounded-xl font-semibold focus:border-amber-900 focus:outline-none">
+                  <option value="Espresso Based">Espresso Based</option>
+                  <option value="Manual Brew">Manual Brew</option>
+                  <option value="Non-Coffee">Non-Coffee</option>
+                  <option value="Snacks / Pastry">Snacks / Pastry</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-stone-700 uppercase mb-1">Harga Jual (Rp)</label>
+                <input type="number" v-model.number="menuFormData.price" required min="0" step="500" class="w-full px-3 py-2 border rounded-xl font-bold focus:border-amber-900 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- FOTO PRODUK: UPLOAD MEDIA FILE VIA CANVAS (REQUEST #2) -->
+            <div>
+              <label class="block font-bold text-stone-700 uppercase mb-1">Foto Menu (Upload Media File)</label>
+              <div v-if="menuFormData.image" class="relative group rounded-2xl overflow-hidden border-2 border-amber-800/40 bg-warm-50 p-2.5 flex items-center gap-3">
+                <img :src="menuFormData.image" alt="Preview Foto" class="w-16 h-16 rounded-xl object-cover border border-stone-200 shadow-xs shrink-0" onerror="this.src='https://images.unsplash.com/photo-1509785307050-d4066910ec1e?w=500&auto=format&fit=crop&q=80'" />
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                    <span>Media Siap Digunakan</span>
+                  </div>
+                  <p class="text-[11px] text-stone-500 truncate">Gambar terkompresi otomatis</p>
+                  <div class="flex items-center gap-2 mt-1">
+                    <label class="text-[11px] font-bold text-amber-900 hover:underline cursor-pointer">
+                      Ganti Foto
+                      <input type="file" accept="image/*" @change="handleMenuImageUpload" class="hidden" />
+                    </label>
+                    <span class="text-stone-300">•</span>
+                    <button type="button" @click="removeMenuImage" class="text-[11px] font-bold text-rose-600 hover:underline">Hapus Foto</button>
+                  </div>
+                </div>
+              </div>
+              <div v-else class="border-2 border-dashed border-stone-300 rounded-2xl p-4 text-center hover:border-amber-800 transition-colors bg-warm-50/50">
+                <label class="cursor-pointer block">
+                  <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-900 flex items-center justify-center mx-auto mb-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                  </div>
+                  <span class="text-xs font-bold text-stone-800 block">Klik untuk Unggah Foto dari Komputer / HP</span>
+                  <span class="text-[10px] text-stone-400 block mt-0.5">Mendukung format JPG, PNG, WEBP (Maks 5MB)</span>
+                  <input type="file" accept="image/*" @change="handleMenuImageUpload" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-bold text-stone-700 uppercase mb-1">Deskripsi Singkat</label>
+              <textarea v-model="menuFormData.description" rows="2" class="w-full px-3 py-2 border rounded-xl font-semibold focus:border-amber-900 focus:outline-none" placeholder="Tuliskan cita rasa kopi, origin biji kopi, atau profil roasting..."></textarea>
+            </div>
+
+            <div class="pt-4 border-t border-stone-200 flex items-center justify-end gap-2">
+              <button type="button" @click="closeMenuFormModal" class="px-4 py-2 text-stone-600 hover:bg-stone-100 rounded-xl font-bold">Batal</button>
+              <button type="submit" class="px-5 py-2.5 bg-amber-900 hover:bg-amber-950 text-white rounded-xl font-bold shadow-md">Simpan Menu</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL: SHIFT & CASH DRAWER RECONCILIATION                                 -->
+    <!-- ========================================================================= -->
+    <div v-if="showShiftModal" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full border border-stone-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div class="p-6">
+          <div class="flex items-start justify-between pb-4 border-b border-stone-200">
+            <div>
+              <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full uppercase">Manajemen Kasir</span>
+              <h3 class="text-base font-black text-stone-900 mt-1">{{ shift.isOpen ? 'Rekonsiliasi Kas & Tutup Shift' : 'Buka Shift Kasir Baru' }}</h3>
+              <p class="text-xs text-stone-500">{{ shift.isOpen ? 'Hitung fisik uang laci dan selesaikan shift' : 'Masukkan modal awal uang di laci (Cash Float)' }}</p>
+            </div>
+            <button @click="closeShiftModal" class="text-stone-400 hover:text-stone-600 p-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+
+          <!-- If Shift is OPEN: Reconcile & Close -->
+          <form v-if="shift.isOpen" @submit.prevent="submitCloseShift" class="space-y-4 py-4 text-xs">
+            <div class="p-3 bg-warm-50 rounded-2xl border border-stone-200 space-y-1.5">
+              <div class="flex justify-between">
+                <span class="text-stone-500">Modal Awal Laci:</span>
+                <span class="font-bold text-stone-900">{{ Utils.formatIDR(shift.startingCash) }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-stone-500">Penjualan Tunai Shift Ini:</span>
+                <span class="font-bold text-emerald-700">+{{ Utils.formatIDR(shiftCashSales) }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-stone-500">Penjualan Non-Tunai (QRIS/VA):</span>
+                <span class="font-bold text-stone-700">{{ Utils.formatIDR(shiftNonCashSales) }}</span>
+              </div>
+              <div class="pt-2 border-t border-stone-200 flex justify-between font-black text-sm text-stone-900">
+                <span>Total Kas Diharapkan:</span>
+                <span class="text-amber-950">{{ Utils.formatIDR(shiftExpectedCash) }}</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-bold text-stone-700 uppercase mb-1">Hitungan Fisik Uang Tunai di Laci (Rp)</label>
+              <input type="number" v-model.number="shiftPhysicalCash" required class="w-full px-3.5 py-2.5 border rounded-xl font-black text-lg focus:border-amber-900 focus:outline-none" />
+            </div>
+
+            <!-- Discrepancy Display -->
+            <div :class="['p-3 rounded-2xl border flex items-center justify-between', shiftDifference === 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : shiftDifference > 0 ? 'bg-sky-50 border-sky-200 text-sky-800' : 'bg-rose-50 border-rose-200 text-rose-800']">
+              <div>
+                <span class="text-[10px] font-bold uppercase block">Status Selisih Kas:</span>
+                <span class="font-black text-sm">
+                  {{ shiftDifference === 0 ? 'Seimbang (Pas)' : shiftDifference > 0 ? `Lebih: +${Utils.formatIDR(shiftDifference)}` : `Kurang: -${Utils.formatIDR(Math.abs(shiftDifference))}` }}
+                </span>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-stone-200 flex items-center justify-end gap-2">
+              <button type="button" @click="closeShiftModal" class="px-4 py-2 text-stone-600 hover:bg-stone-100 rounded-xl font-bold">Batal</button>
+              <button type="submit" class="px-5 py-2.5 bg-rose-850 bg-rose-800 hover:bg-rose-900 text-white rounded-xl font-bold shadow-md">Tutup Shift Kasir</button>
+            </div>
+          </form>
+
+          <!-- If Shift is CLOSED: Open new shift -->
+          <form v-else @submit.prevent="submitOpenShift" class="space-y-4 py-4 text-xs">
+            <div>
+              <label class="block font-bold text-stone-700 uppercase mb-1">Kasir Bertugas</label>
+              <input type="text" :value="currentUser?.name || 'Kasir'" readonly class="w-full px-3 py-2 bg-stone-100 border rounded-xl font-semibold text-stone-700" />
+            </div>
+            <div>
+              <label class="block font-bold text-stone-700 uppercase mb-1">Modal Awal Laci Kasir (Rp)</label>
+              <input type="number" v-model.number="newStartingCash" required min="0" step="1000" class="w-full px-3.5 py-2.5 border rounded-xl font-black text-lg focus:border-amber-900 focus:outline-none" />
+              <p class="text-[10px] text-stone-400 mt-1">Uang pecahan kecil untuk kembalian pelanggan</p>
+            </div>
+            <div>
+              <label class="block font-bold text-stone-700 uppercase mb-1">Catatan Shift</label>
+              <input type="text" v-model="shiftFormNotes" placeholder="Contoh: Pecahan 20k x 5, 10k x 10" class="w-full px-3 py-2 border rounded-xl font-semibold focus:border-amber-900 focus:outline-none" />
+            </div>
+            <div class="pt-4 border-t border-stone-200 flex items-center justify-end gap-2">
+              <button type="button" @click="closeShiftModal" class="px-4 py-2 text-stone-600 hover:bg-stone-100 rounded-xl font-bold">Batal</button>
+              <button type="submit" class="px-5 py-2.5 bg-amber-900 hover:bg-amber-950 text-white rounded-xl font-bold shadow-md">Buka Shift & Aktifkan Laci</button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL: KELOLA PENGGUNA (TAMBAH / EDIT STAF & ROLE)                        -->
+    <!-- ========================================================================= -->
+    <div v-if="showUserModal" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-lg w-full border border-stone-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div class="p-6">
+          <div class="flex items-start justify-between pb-4 border-b border-stone-200">
+            <div>
+              <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full uppercase">Manajemen Hak Akses</span>
+              <h3 class="text-base font-black text-stone-900 mt-1">
+                {{ userFormMode === 'add' ? 'Tambah Pengguna Baru' : 'Edit Data Pengguna' }}
+              </h3>
+              <p class="text-xs text-stone-500">Atur akun staf, hak akses peran, serta PIN login kasir / admin</p>
+            </div>
+            <button @click="closeUserModal" class="text-stone-400 hover:text-stone-600 p-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+
+          <form @submit.prevent="submitUserForm" class="space-y-4 py-4 text-xs">
+            <!-- Nama Lengkap -->
+            <div>
+              <label class="block font-bold text-stone-700 uppercase mb-1">Nama Lengkap Pegawai</label>
+              <input 
+                type="text" 
+                v-model="userFormData.name" 
+                required 
+                placeholder="Contoh: Dimas Setiawan (Barista)" 
+                class="w-full px-3.5 py-2.5 bg-warm-50 border border-stone-300 rounded-xl font-bold text-stone-900 focus:border-amber-900 focus:outline-none focus:ring-1 focus:ring-amber-900 text-xs" 
+              />
+            </div>
+
+            <!-- Username & PIN in 2 Columns -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-stone-700 uppercase mb-1">Username / ID Login</label>
+                <input 
+                  type="text" 
+                  v-model="userFormData.username" 
+                  required 
+                  placeholder="huruf kecil, cth: dimas" 
+                  class="w-full px-3.5 py-2.5 bg-warm-50 border border-stone-300 rounded-xl font-mono font-bold text-stone-900 focus:border-amber-900 focus:outline-none text-xs" 
+                />
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block font-bold text-stone-700 uppercase">PIN Login</label>
+                  <button type="button" @click="showUserPin = !showUserPin" class="text-[10px] text-amber-900 font-bold hover:underline">
+                    {{ showUserPin ? 'Sembunyikan' : 'Lihat' }}
+                  </button>
+                </div>
+                <input 
+                  :type="showUserPin ? 'text' : 'password'" 
+                  v-model="userFormData.pin" 
+                  required 
+                  minlength="4" 
+                  maxlength="6" 
+                  placeholder="4-6 digit angka" 
+                  class="w-full px-3.5 py-2.5 bg-warm-50 border border-stone-300 rounded-xl font-mono font-black text-stone-900 tracking-widest focus:border-amber-900 focus:outline-none text-xs" 
+                />
+              </div>
+            </div>
+
+            <!-- Role Selector Radio Cards -->
+            <div>
+              <label class="block font-bold text-stone-700 uppercase mb-1.5">Peran (Role) & Hak Akses</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <!-- Radio Option 1: Kasir -->
+                <label 
+                  :class="['p-3 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between', 
+                    userFormData.role === 'kasir' ? 'border-amber-900 bg-amber-50/50 ring-1 ring-amber-900' : 'border-stone-200 hover:border-stone-300 bg-white']"
+                >
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-bold text-stone-900 flex items-center gap-1.5 text-xs">
+                      <span>☕</span>
+                      <span>Kasir (Barista)</span>
+                    </span>
+                    <input type="radio" value="kasir" v-model="userFormData.role" class="accent-amber-900" />
+                  </div>
+                  <p class="text-[10px] text-stone-500 leading-tight">
+                    Hanya dapat mengakses Terminal POS, melihat stok, restock, dan shift kasir.
+                  </p>
+                </label>
+
+                <!-- Radio Option 2: Admin -->
+                <label 
+                  :class="['p-3 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between', 
+                    userFormData.role === 'admin' ? 'border-amber-900 bg-amber-50/50 ring-1 ring-amber-900' : 'border-stone-200 hover:border-stone-300 bg-white']"
+                >
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-bold text-stone-900 flex items-center gap-1.5 text-xs">
+                      <span>👑</span>
+                      <span>Admin (Owner)</span>
+                    </span>
+                    <input type="radio" value="admin" v-model="userFormData.role" class="accent-amber-900" />
+                  </div>
+                  <p class="text-[10px] text-stone-500 leading-tight">
+                    Akses penuh: Dashboard, Kelola Menu Kopi, Resep/BOM HPP, Laporan Finansial, dan Akun Pengguna.
+                  </p>
+                </label>
+              </div>
+            </div>
+
+            <!-- Avatar & Status -->
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block font-bold text-stone-700 uppercase mb-1">Avatar Emoji Staf</label>
+                <div class="flex items-center gap-1.5">
+                  <button 
+                    v-for="emoji in ['☕', '👑', '🧑‍🍳', '📋', '🌟', '👤']" 
+                    :key="emoji"
+                    type="button" 
+                    @click="userFormData.avatar = emoji"
+                    :class="['w-8 h-8 rounded-xl text-sm flex items-center justify-center transition-all border', 
+                      userFormData.avatar === emoji ? 'bg-amber-900 text-white border-amber-900 scale-105 shadow-xs' : 'bg-warm-50 text-stone-700 border-stone-200 hover:bg-warm-100']"
+                  >
+                    {{ emoji }}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-bold text-stone-700 uppercase mb-1">Status Akun</label>
+                <select v-model="userFormData.status" class="w-full px-3 py-2 bg-warm-50 border border-stone-300 rounded-xl font-bold text-stone-800 text-xs focus:outline-none">
+                  <option value="active">Aktif (Dapat Login)</option>
+                  <option value="inactive">Nonaktif (Akses Ditolak)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Footer Buttons -->
+            <div class="pt-4 border-t border-stone-200 flex items-center justify-end gap-2">
+              <button 
+                type="button" 
+                @click="closeUserModal" 
+                class="px-4 py-2 text-stone-600 hover:bg-stone-100 rounded-xl font-bold text-xs transition-colors"
+              >
+                Batal
+              </button>
+              <button 
+                type="submit" 
+                class="px-5 py-2.5 bg-amber-900 hover:bg-amber-950 text-white rounded-xl font-bold text-xs shadow-md transition-all active-scale"
+              >
+                {{ userFormMode === 'add' ? 'Simpan Pengguna Baru' : 'Perbarui Pengguna' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- GLOBAL TOAST NOTIFICATION                                                 -->
+    <!-- ========================================================================= -->
+    <div 
+      v-if="toast.show" 
+      :class="['fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border transition-all duration-300 transform', toast.type === 'success' ? 'bg-emerald-900 text-white border-emerald-700' : toast.type === 'error' ? 'bg-rose-900 text-white border-rose-700' : 'bg-stone-900 text-white border-stone-800']"
+    >
+      <div v-if="toast.type === 'success'">
+        <svg class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+      </div>
+      <div v-else-if="toast.type === 'error'">
+        <svg class="w-5 h-5 text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      </div>
+      <div v-else>
+        <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      </div>
+      <span class="text-xs font-bold">{{ toast.message }}</span>
+    </div>
+
+  </div>
+
+  <!-- Application Supporting Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

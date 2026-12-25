@@ -1,0 +1,542 @@
+{
+  "products": [
+    {
+      "id": "prod-1",
+      "name": "Caffè Latte",
+      "category": "Espresso Based",
+      "price": 25000,
+      "available": true,
+      "image": "https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?w=500&auto=format&fit=crop&q=80",
+      "description": "Espresso kaya rasa dipadu dengan steamed fresh milk yang lembut dengan microfoam halus."
+    },
+    {
+      "id": "prod-2",
+      "name": "Kopi Susu Gula Aren",
+      "category": "Espresso Based",
+      "price": 22000,
+      "available": true,
+      "image": "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=500&auto=format&fit=crop&q=80",
+      "description": "Signature Kedai Rumbur: Double shot espresso, fresh milk creamy, dan sirup gula aren organik harum."
+    },
+    {
+      "id": "prod-3",
+      "name": "Americano / Long Black",
+      "category": "Espresso Based",
+      "price": 18000,
+      "available": true,
+      "image": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&auto=format&fit=crop&q=80",
+      "description": "Espresso Arabica murni dengan air mineral panas atau dingin, rasa bersih dan segar."
+    },
+    {
+      "id": "prod-4",
+      "name": "Cappuccino",
+      "category": "Espresso Based",
+      "price": 26000,
+      "available": true,
+      "image": "https://images.unsplash.com/photo-1534778101976-62847782c213?w=500&auto=format&fit=crop&q=80",
+      "description": "Komposisi seimbang espresso, steamed milk, dan foam tebal bertabur bubuk cokelat."
+    },
+    {
+      "id": "prod-5",
+      "name": "Caramel Macchiato",
+      "category": "Espresso Based",
+      "price": 29000,
+      "available": true,
+      "image": "https://images.unsplash.com/photo-1485808191679-5f86510681a2?w=500&auto=format&fit=crop&q=80",
+      "description": "Fresh milk dingin dengan sirup vanilla, espresso poured over, dan drizzle caramel lezat."
+    },
+    {
+      "id": "prod-6",
+      "name": "Manual Brew V60 Gayo",
+      "category": "Manual Brew",
+      "price": 28000,
+      "available": true,
+      "image": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500&auto=format&fit=crop&q=80",
+      "description": "Single origin Arabica Aceh Gayo diseduh perlahan dengan V60. Notes buah tropis dan aftertaste manis."
+    },
+    {
+      "id": "prod-7",
+      "name": "Japanese Iced Drip",
+      "category": "Manual Brew",
+      "price": 30000,
+      "available": true,
+      "image": "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=500&auto=format&fit=crop&q=80",
+      "description": "Seduhan pour-over langsung jatuh di atas es batu, mengunci aroma cerah kopi Arabica."
+    },
+    {
+      "id": "prod-8",
+      "name": "Matcha Uji Latte",
+      "category": "Non-Coffee",
+      "price": 27000,
+      "available": true,
+      "image": "https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500&auto=format&fit=crop&q=80",
+      "description": "Authentic ceremonial grade Matcha dari Kyoto dipadu dengan fresh milk lembut."
+    },
+    {
+      "id": "prod-9",
+      "name": "Signature Dark Chocolate",
+      "category": "Non-Coffee",
+      "price": 25000,
+      "available": true,
+      "image": "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=500&auto=format&fit=crop&q=80",
+      "description": "Kakao artisan Indonesia 70% dengan susu segar, tebal dan tidak terlalu manis."
+    },
+    {
+      "id": "prod-10",
+      "name": "Butter Croissant Crispy",
+      "category": "Snacks / Pastry",
+      "price": 20000,
+      "available": true,
+      "image": "https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=500&auto=format&fit=crop&q=80",
+      "description": "Croissant flaky berlapis mentega Prancis murni, dipanggang hangat setiap pagi."
+    },
+    {
+      "id": "prod-11",
+      "name": "Espresso Fudge Brownies",
+      "category": "Snacks / Pastry",
+      "price": 22000,
+      "available": true,
+      "image": "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500&auto=format&fit=crop&q=80",
+      "description": "Brownies padat berkilau dengan sentuhan espresso shot dan taburan sea salt."
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat-1",
+      "name": "Biji Kopi Arabica Gayo",
+      "category": "Biji Kopi",
+      "stock": 2450,
+      "unit": "g",
+      "minStock": 500,
+      "costPerUnit": 250
+    },
+    {
+      "id": "mat-2",
+      "name": "Biji Kopi Robusta Dampit",
+      "category": "Biji Kopi",
+      "stock": 1800,
+      "unit": "g",
+      "minStock": 500,
+      "costPerUnit": 180
+    },
+    {
+      "id": "mat-3",
+      "name": "Fresh Milk Ultra",
+      "category": "Susu & Dairy",
+      "stock": 8500,
+      "unit": "ml",
+      "minStock": 2000,
+      "costPerUnit": 22
+    },
+    {
+      "id": "mat-4",
+      "name": "Oat Milk Oatly",
+      "category": "Susu & Dairy",
+      "stock": 950,
+      "unit": "ml",
+      "minStock": 1500,
+      "costPerUnit": 48
+    },
+    {
+      "id": "mat-5",
+      "name": "Sirup Gula Aren Asli",
+      "category": "Sirup & Pemanis",
+      "stock": 1200,
+      "unit": "ml",
+      "minStock": 500,
+      "costPerUnit": 35
+    },
+    {
+      "id": "mat-6",
+      "name": "Sirup Vanilla Monin",
+      "category": "Sirup & Pemanis",
+      "stock": 400,
+      "unit": "ml",
+      "minStock": 500,
+      "costPerUnit": 70
+    },
+    {
+      "id": "mat-7",
+      "name": "Bubuk Cokelat Dark Premium",
+      "category": "Powder",
+      "stock": 1200,
+      "unit": "g",
+      "minStock": 400,
+      "costPerUnit": 90
+    },
+    {
+      "id": "mat-8",
+      "name": "Bubuk Matcha Uji Premium",
+      "category": "Powder",
+      "stock": 650,
+      "unit": "g",
+      "minStock": 300,
+      "costPerUnit": 150
+    },
+    {
+      "id": "mat-9",
+      "name": "Paper Cup 12oz Regular",
+      "category": "Kemasan",
+      "stock": 180,
+      "unit": "pcs",
+      "minStock": 50,
+      "costPerUnit": 450
+    },
+    {
+      "id": "mat-10",
+      "name": "Paper Cup 16oz Large",
+      "category": "Kemasan",
+      "stock": 35,
+      "unit": "pcs",
+      "minStock": 50,
+      "costPerUnit": 550
+    },
+    {
+      "id": "mat-11",
+      "name": "Cup Lid (Tutup Cup)",
+      "category": "Kemasan",
+      "stock": 210,
+      "unit": "pcs",
+      "minStock": 60,
+      "costPerUnit": 250
+    },
+    {
+      "id": "mat-12",
+      "name": "Sedotan Ramah Lingkungan",
+      "category": "Kemasan",
+      "stock": 340,
+      "unit": "pcs",
+      "minStock": 80,
+      "costPerUnit": 100
+    },
+    {
+      "id": "mat-13",
+      "name": "Butter Croissant Dough (Frozen)",
+      "category": "Pastry",
+      "stock": 24,
+      "unit": "pcs",
+      "minStock": 10,
+      "costPerUnit": 8000
+    },
+    {
+      "id": "mat-14",
+      "name": "Fudge Brownies Slice",
+      "category": "Pastry",
+      "stock": 18,
+      "unit": "pcs",
+      "minStock": 8,
+      "costPerUnit": 9000
+    }
+  ],
+  "recipes": {
+    "prod-1": [
+      {
+        "materialId": "mat-1",
+        "quantity": 18
+      },
+      {
+        "materialId": "mat-3",
+        "quantity": 150
+      },
+      {
+        "materialId": "mat-9",
+        "quantity": 1
+      },
+      {
+        "materialId": "mat-11",
+        "quantity": 1
+      }
+    ],
+    "prod-2": [
+      {
+        "materialId": "mat-1",
+        "quantity": 18
+      },
+      {
+        "materialId": "mat-3",
+        "quantity": 120
+      },
+      {
+        "materialId": "mat-5",
+        "quantity": 25
+      },
+      {
+        "materialId": "mat-9",
+        "quantity": 1
+      },
+      {
+        "materialId": "mat-11",
+        "quantity": 1
+      },
+      {
+        "materialId": "mat-12",
+        "quantity": 1
+      }
+    ],
+    "prod-3": [
+      {
+        "materialId": "mat-1",
+        "quantity": 18
+      },
+      {
+        "materialId": "mat-9",
+        "quantity": 1
+      },
+      {
+        "materialId": "mat-11",
+        "quantity": 1
+      }
+    ],
+    "prod-4": [
+      {
+        "materialId": "mat-1",
+        "quantity": 18
+      },
+      {
+        "materialId": "mat-3",
+        "quantity": 130
+      },
+      {
+        "materialId": "mat-7",
+        "quantity": 2
+      },
+      {
+        "materialId": "mat-9",
+        "quantity": 1
+      },
+      {
+        "materialId": "mat-11",
+        "quantity": 1
+      }
+    ],
+    "prod-5": [
+      {
+        "materialId": "mat-1",
+        "quantity": 18
+      },
+      {
+        "materialId": "mat-3",
+        "quantity": 140
+      },
+      {
+        "materialId": "mat-6",
+        "quantity": 20
+      },
+      {
+        "materialId": "mat-9",
+        "quantity": 1
+      },
+      {
+        "materialId": "mat-11",
+        "quantity": 1
+      }
+    ],
+    "prod-6": [
+      {
+        "materialId": "mat-1",
+        "quantity": 15
+      },
+      {
+        "materialId": "mat-9",
+        "quantity": 1
+      },
+      {
+        "materialId": "mat-11",
+        "quantity": 1
+      }
+    ],
+    "prod-7": [
+      {
+        "materialId": "mat-1",
+        "quantity": 18
+      },
+      {
+        "materialId": "mat-9",
+        "quantity": 1
+      },
+      {
+        "materialId": "mat-11",
+        "quantity": 1
+      },
+      {
+        "materialId": "mat-12",
+        "quantity": 1
+      }
+    ],
+    "prod-8": [
+      {
+        "materialId": "mat-8",
+        "quantity": 8
+      },
+      {
+        "materialId": "mat-3",
+        "quantity": 150
+      },
+      {
+        "materialId": "mat-9",
+        "quantity": 1
+      },
+      {
+        "materialId": "mat-11",
+        "quantity": 1
+      }
+    ],
+    "prod-9": [
+      {
+        "materialId": "mat-7",
+        "quantity": 25
+      },
+      {
+        "materialId": "mat-3",
+        "quantity": 150
+      },
+      {
+        "materialId": "mat-9",
+        "quantity": 1
+      },
+      {
+        "materialId": "mat-11",
+        "quantity": 1
+      }
+    ],
+    "prod-10": [
+      {
+        "materialId": "mat-13",
+        "quantity": 1
+      }
+    ],
+    "prod-11": [
+      {
+        "materialId": "mat-14",
+        "quantity": 1
+      }
+    ]
+  },
+  "transactions": [
+    {
+      "id": "TRX-1001",
+      "orderNumber": "#01",
+      "timestamp": "2026-11-21T03:45:09.348Z",
+      "cashierName": "Bima (Barista)",
+      "orderType": "Dine-In (Meja 02)",
+      "customerName": "Arya",
+      "items": [
+        {
+          "id": "prod-2",
+          "name": "Kopi Susu Gula Aren",
+          "price": 22000,
+          "quantity": 2,
+          "unitPrice": 22000,
+          "subtotal": 44000,
+          "modifiers": {
+            "size": "Regular",
+            "milk": "Fresh Milk",
+            "sugar": "Normal",
+            "ice": "Normal Ice",
+            "extraShot": false,
+            "notes": ""
+          }
+        },
+        {
+          "id": "prod-10",
+          "name": "Butter Croissant Crispy",
+          "price": 20000,
+          "quantity": 1,
+          "unitPrice": 20000,
+          "subtotal": 20000,
+          "modifiers": {
+            "size": "Regular",
+            "milk": "None",
+            "sugar": "None",
+            "ice": "None",
+            "extraShot": false,
+            "notes": "Dipanaskan"
+          }
+        }
+      ],
+      "subtotal": 64000,
+      "tax": 6400,
+      "total": 70400,
+      "paymentMethod": "QRIS",
+      "cashReceived": 70400,
+      "change": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "id": "TRX-1002",
+      "orderNumber": "#02",
+      "timestamp": "2026-11-21T05:03:09.349Z",
+      "cashierName": "Bima (Barista)",
+      "orderType": "Takeaway",
+      "customerName": "Siti Rahma",
+      "items": [
+        {
+          "id": "prod-1",
+          "name": "Caffè Latte",
+          "price": 31000,
+          "quantity": 1,
+          "unitPrice": 31000,
+          "subtotal": 31000,
+          "modifiers": {
+            "size": "Large",
+            "milk": "Oat Milk",
+            "sugar": "Less Sugar",
+            "ice": "Less Ice",
+            "extraShot": false,
+            "notes": "Less ice please"
+          }
+        }
+      ],
+      "subtotal": 31000,
+      "tax": 3100,
+      "total": 34100,
+      "paymentMethod": "Tunai",
+      "cashReceived": 50000,
+      "change": 15900,
+      "status": "COMPLETED"
+    }
+  ],
+  "shift": {
+    "isOpen": false,
+    "openedAt": "2026-11-21T02:15:09.349Z",
+    "openedBy": "Bima (Barista)",
+    "startingCash": 250000,
+    "notes": "Modal laci pagi pecahan 10k, 20k, 50k",
+    "closedAt": "2026-11-27T13:22:11.388Z",
+    "closedBy": "Raka (Owner / Manager)",
+    "physicalCash": 250000,
+    "difference": 0
+  },
+  "users": [
+    {
+      "id": "usr-admin-1",
+      "username": "admin",
+      "name": "Raka (Owner / Manager)",
+      "role": "admin",
+      "pin": "9999",
+      "avatar": "👑",
+      "status": "active",
+      "createdAt": "2026-11-27T04:34:58.166Z"
+    },
+    {
+      "id": "usr-kasir-1",
+      "username": "kasir",
+      "name": "Bima (Barista)",
+      "role": "kasir",
+      "pin": "1234",
+      "avatar": "☕",
+      "status": "active",
+      "createdAt": "2026-11-27T04:34:58.171Z"
+    },
+    {
+      "id": "usr-kasir-2",
+      "username": "siti",
+      "name": "Siti Rahma (Kasir Siang)",
+      "role": "kasir",
+      "pin": "2345",
+      "avatar": "☕",
+      "status": "active",
+      "createdAt": "2026-11-27T04:34:58.171Z"
+    }
+  ]
+}

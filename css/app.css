@@ -1,0 +1,117 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root {
+  --color-coffee-dark: #2D1F1A;
+  --color-coffee-espresso: #3E2723;
+  --color-coffee-roast: #4E342E;
+  --color-coffee-caramel: #6F4E37;
+  --color-warm-beige: #FAF7F2;
+  --color-warm-cream: #F5EBE0;
+  --color-warm-accent: #EED9C4;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--color-warm-beige);
+  color: #292524;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom warm theme utilities */
+.bg-warm-50 {
+  background-color: #FCFAF7;
+}
+
+.bg-warm-100 {
+  background-color: #F5EFE6;
+}
+
+.bg-warm-200 {
+  background-color: #EBDDCF;
+}
+
+.text-coffee-dark {
+  color: #2D1F1A;
+}
+
+.border-warm-200 {
+  border-color: #EBDDCF;
+}
+
+/* Snappy transitions for commercial POS speed */
+.transition-snappy {
+  transition: all 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.active-scale:active {
+  transform: scale(0.97);
+}
+
+/* Product Card animations */
+.product-card {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.product-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F5EFE6;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C4B5A5;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8D5B4C;
+}
+
+/* Modals */
+.modal-backdrop {
+  background-color: rgba(45, 31, 26, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+/* Thermal Receipt Styling */
+.receipt-paper {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  background: #FFFFFF;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+/* Print Media Rules for 58mm / 80mm POS Thermal Printers */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #printable-thermal-receipt, #printable-thermal-receipt * {
+    visibility: visible;
+  }
+
+  #printable-thermal-receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm;
+    margin: 0;
+    padding: 2mm;
+    box-shadow: none;
+    border: none;
+  }
+
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+}
